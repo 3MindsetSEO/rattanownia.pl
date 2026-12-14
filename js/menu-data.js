@@ -12,6 +12,7 @@
  *   seo    – poprawka SEO (np. literówka w adresie, 301)
  *   decide – do decyzji / do ustalenia
  *   season – etykieta zmienia się z sezonem
+ *   merged – dwie podkategorie scalone w jedną
  *
  * Pole "pending: true" = strona jeszcze nie istnieje (powstanie przy wdrożeniu),
  * link w podglądzie nie przenosi na rattanownia.pl.
@@ -24,8 +25,10 @@
   // Adres zawsze ten sam: /kategoria-produktu/wyprzedaz/ – zmienia się tylko etykieta i wyróżnienia.
   window.SEASONS = {
     standard: {
-      name: 'Wyprzedaż',
+      name: 'Promocje / Wyprzedaż (poza akcjami)',
       label: 'Wyprzedaż',
+      promoLabel: 'Promocje',
+      icon: '%',
       badge: 'Mega rabaty',
       period: 'grudzień – luty (poza akcjami)',
       theme: 'red',
@@ -41,6 +44,7 @@
     wiosna: {
       name: 'Wyprzedaż wiosenna',
       label: 'Wyprzedaż wiosenna',
+      icon: '🌱',
       badge: 'Nowy sezon',
       period: 'marzec – maj',
       theme: 'green',
@@ -56,6 +60,7 @@
     lato: {
       name: 'Wyprzedaż letnia',
       label: 'Wyprzedaż letnia',
+      icon: '☀',
       badge: 'Hity lata',
       period: 'czerwiec – sierpień',
       theme: 'sun',
@@ -71,6 +76,7 @@
     jesien: {
       name: 'Wyprzedaż jesienna',
       label: 'Wyprzedaż jesienna',
+      icon: '🍂',
       badge: 'Posezonowa',
       period: 'wrzesień – listopad (do Black Week)',
       theme: 'amber',
@@ -86,9 +92,10 @@
     'black-week': {
       name: 'Black Week',
       label: 'Black Week',
+      icon: '★',
       badge: 'do -50%',
       period: 'tydzień Black Friday (pon. – Cyber Monday)',
-      theme: 'black',
+      theme: 'bw',
       bar: ['BLACK WEEK – rabaty do -50% przez cały tydzień', 'Ogrzewacze tarasowe w cenach Black Week', 'Raty 0% na zakupy powyżej 3000 zł'],
       headline: 'Black Week w Rattanowni',
       lead: 'Cały tydzień rabatów na meble ogrodowe, fotele wiszące i ogrzewacze tarasowe.',
@@ -101,6 +108,7 @@
     'black-friday': {
       name: 'Black Friday',
       label: 'Black Friday',
+      icon: '●',
       badge: 'Tylko dziś',
       period: 'piątek po Święcie Dziękczynienia (w 2027: 26.11)',
       theme: 'black',
@@ -322,6 +330,33 @@
   };
   window.BALKON_TOP = BALKON;
 
+  // Zakładka Promocje: stała pozycja w nawigacji, zmienia się tylko nazwa (i styl), URL /promocje/ bez zmian
+  window.PROMO_TOP = {
+    id: 'promocje', seasonal: true, url: u('promocje'), tag: 'season',
+    note: 'Stała pozycja w nawigacji. Zmienia się tylko nazwa i wygląd linku zależnie od akcji, URL /promocje/ zostaje bez zmian (ustalenie ze spotkania 11.12).',
+    columns: []
+  };
+
+  // Ogrzewacze tarasowe wyciągane do 1. poziomu w martwym okresie (np. Black Friday)
+  window.HEATERS_SEASONS = ['jesien', 'black-week', 'black-friday', 'standard'];
+  window.HEATERS_TOP = {
+    id: 'ogrzewacze', label: 'Ogrzewacze tarasowe', badge: 'hit !', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe'), tag: 'season',
+    note: 'Wariant: w martwym okresie dla mebli (jesień, Black Week / Black Friday, zima) ogrzewacze trafiają do głównej nawigacji. Ten sam URL co w Wyposażeniu tarasowym, link jest tylko zdublowany.',
+    columns: [
+      { title: 'Ogrzewacze tarasowe', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe'), items: [
+        { label: 'Ogrzewacze gazowe', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/ogrzewacze-gazowe') },
+        { label: 'Parasole grzewcze', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/parasole-grzewcze') },
+        { label: 'Paleniska i stoły gazowe', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/paleniska-i-stoly-gazowe') },
+        { label: 'Ogrzewacze na pellet', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/ogrzewacze-na-pellet') }
+      ] },
+      { title: 'Akcesoria', url: null, items: [
+        { label: 'Pokrowce na ogrzewacze', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/pokrowce-na-ogrzewacze') },
+        { label: 'Wyprzedaż ogrzewaczy tarasowych', url: u('wyprzedaz'), pending: true, tag: 'new', note: 'Link do istniejącej listy produktów – adres do ustalenia w CMS.' }
+      ] }
+    ],
+    tile: { title: 'Parasole grzewcze', text: 'Przedłuż sezon na tarasie – ciepło nawet w listopadzie.', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/parasole-grzewcze'), img: 'https://rattanownia.pl/wp-content/uploads/2026/09/parasole-grzewcze-baner-parasolpiramida.png' }
+  };
+
   window.MENU_2027 = [
     {
       id: 'wyprzedaz', seasonal: true, url: u('wyprzedaz'), tag: 'season',
@@ -367,7 +402,12 @@
           { label: 'Zestaw kawowy 2-osobowy', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-kawowy'), pending: true, tag: 'new', note: 'Skrót jako filtr na stronie zestawów kawowych, nie nowa kategoria.' },
           { label: 'Zestaw kawowy 4-osobowy', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-kawowy'), pending: true, tag: 'new', note: 'Skrót jako filtr na stronie zestawów kawowych, nie nowa kategoria.' }
         ] },
-        { title: 'Meble balkonowe', url: u('meble-balkonowe'), pending: true, tag: 'new', balcony: true, note: 'Na razie blok w Zestawach. Kategoria zakładana od razu jako główna (/meble-balkonowe/), docelowo osobna pozycja w menu.', items: BALKON.items },
+        { title: 'Narożne zestawy ogrodowe', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe'), items: [
+          { label: 'Zestaw narożny z fotelami', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe/zestaw-narozny-z-fotelami') },
+          { label: 'Zestaw narożny średni (5–6 os.)', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe/zestaw-narozny-6-osobowy') },
+          { label: 'Zestaw narożny duży (7+ os.)', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe/zestaw-narozny-duzy-7-os') }
+        ] },
+        { title: 'Meble balkonowe', url: u('meble-balkonowe'), pending: true, tag: 'new', note: 'Schowane w Zestawach mebli ogrodowych, z osobnym adresem /meble-balkonowe/ (ustalenie ze spotkania 11.12).', items: BALKON.items },
         { title: 'Zestawy wg materiału', url: u('zestawy-mebli-ogrodowych/zestawy-mebli-ogrodowych-wg-materialu'), items: [
           { label: 'Zestawy technorattanowe', url: u('zestawy-mebli-ogrodowych/zestawy-mebli-ogrodowych-wg-materialu/zestawy-technorattanowe') },
           { label: 'Zestawy aluminiowe', url: u('zestawy-mebli-ogrodowych/zestawy-mebli-ogrodowych-wg-materialu/zestawy-aluminiowe') },
@@ -375,13 +415,13 @@
           { label: 'Zestawy imitujące rattan', url: u('zestawy-mebli-ogrodowych/zestawy-mebli-ogrodowych-wg-materialu/zestawy-imitujace-rattan') }
         ] }
       ],
-      tile: { title: 'Zobacz zestawy narożne', text: 'Narożne zestawy ogrodowe znajdziesz teraz w Narożnikach.', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe'), tag: 'new', note: 'Kafelek zamiast rozwiniętej grupy narożnej.', img: 'https://rattanownia.pl/wp-content/uploads/2026/09/ChatGPT-Image-18-wrz-2026-13_12_10.png' },
       removed: [
-        { label: 'Narożne zestawy ogrodowe (grupa)', note: 'Przeniesione do Narożników ogrodowych. URL-e bez zmian.' }
+        { label: 'Zestaw narożny z wysokim stołem', note: 'Scalony z „Narożnik z wysokim stołem” w Narożnikach.' },
+        { label: 'Zestaw narożny z regulowanym stołem', note: 'Scalony z „Narożnik z regulowanym stołem” w Narożnikach.' }
       ]
     },
     {
-      id: 'narozniki', label: 'Narożniki ogrodowe', url: u('narozniki-ogrodowe'),
+      id: 'narozniki', label: 'Narożniki ogrodowe', url: u('narozniki-ogrodowe'), note: 'Struktura i etykiety bez zmian. Dwie zdublowane podkategorie scalamy z ich odpowiednikami.',
       columns: [
         { title: 'Narożnik ogrodowy wypoczynkowy', url: u('narozniki-ogrodowe/naroznik-ogrodowy-wypoczynkowy'), items: [
           { label: 'Narożnik ogrodowy mały 4 os.', url: u('narozniki-ogrodowe/naroznik-ogrodowy-wypoczynkowy/naroznik-ogrodowy-4-osobowy') },
@@ -392,26 +432,21 @@
         ] },
         { title: 'Narożnik ogrodowy ze stołem', url: u('narozniki-ogrodowe/naroznik-ogrodowy-ze-stolem'), items: [
           { label: 'Narożnik ze stolikiem kawowym', url: u('narozniki-ogrodowe/naroznik-ogrodowy-ze-stolem/naroznik-ze-stolikiem-kawowym') },
-          { label: 'Narożnik z regulowanym stołem', url: u('narozniki-ogrodowe/naroznik-ogrodowy-ze-stolem/naroznik-z-regulacja-stolu') },
-          { label: 'Narożnik z wysokim stołem', url: u('narozniki-ogrodowe/naroznik-ogrodowy-ze-stolem/naroznik-z-wysokim-stolem') },
+          { label: 'Narożnik z regulowanym stołem', url: u('narozniki-ogrodowe/naroznik-ogrodowy-ze-stolem/naroznik-z-regulacja-stolu'), tag: 'merged', note: 'Scalone z „Zestaw narożny z regulowanym stołem” (Zestawy mebli ogrodowych). Który URL zostaje i czy robimy 301 – zależy od weryfikacji mocy SEO w GSC.' },
+          { label: 'Narożnik z wysokim stołem', url: u('narozniki-ogrodowe/naroznik-ogrodowy-ze-stolem/naroznik-z-wysokim-stolem'), tag: 'merged', note: 'Scalone z „Zestaw narożny z wysokim stołem” (Zestawy mebli ogrodowych). Który URL zostaje i czy robimy 301 – zależy od weryfikacji mocy SEO w GSC.' },
           { label: 'Narożnik ogrodowy ze stołem szklanym', url: u('narozniki-ogrodowe/naroznik-ogrodowy-ze-stolem/naroznik-ogrodowy-ze-stolem-szklanym') },
           { label: 'Narożnik ogrodowy ze stołem polywood', url: u('narozniki-ogrodowe/naroznik-ogrodowy-ze-stolem/naroznik-ogrodowy-ze-stolem-polywood') }
-        ] },
-        { title: 'Narożne zestawy ogrodowe', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe'), tag: 'moved', note: 'Przeniesione z Zestawów mebli ogrodowych. URL-e bez zmian.', items: [
-          { label: 'Zestaw narożny z fotelami', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe/zestaw-narozny-z-fotelami'), tag: 'moved' },
-          { label: 'Zestaw narożny 5–6 os.', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe/zestaw-narozny-6-osobowy'), tag: 'moved' },
-          { label: 'Zestaw narożny 7+ os.', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe/zestaw-narozny-duzy-7-os'), tag: 'moved' }
         ] },
         { title: 'Narożniki ogrodowe wg materiału', url: u('narozniki-ogrodowe/narozniki-ogrodowe-wg-materialu'), items: [
           { label: 'Narożniki technorattanowe', url: u('narozniki-ogrodowe/narozniki-ogrodowe-wg-materialu/narozniki-technorattanowe') },
           { label: 'Narożniki aluminiowe', url: u('narozniki-ogrodowe/narozniki-ogrodowe-wg-materialu/narozniki-aluminiowe') },
           { label: 'Narożniki stalowe', url: u('narozniki-ogrodowe/narozniki-ogrodowe-wg-materialu/narozniki-stalowe') }
         ] },
-        { title: 'Narożnik na balkon', url: u('narozniki-ogrodowe/naroznik-na-balkon-na-taras'), tag: 'short', note: 'Krótsza etykieta (było „Narożnik na balkon / na taras”). URL bez zmian.', items: [] }
+        { title: 'Narożnik na balkon / na taras', url: u('narozniki-ogrodowe/naroznik-na-balkon-na-taras'), items: [] }
       ],
       removed: [
-        { label: 'Zestaw narożny z wysokim stołem', note: 'Dubluje „Narożnik z wysokim stołem”. Znika z menu; 301 tylko jeśli GSC nie pokaże wypracowanych pozycji.' },
-        { label: 'Zestaw narożny z regulowanym stołem', note: 'Dubluje „Narożnik z regulowanym stołem”. Znika z menu; 301 tylko po sprawdzeniu GSC.' }
+        { label: 'Zestaw narożny z wysokim stołem', note: 'Scalony z „Narożnik z wysokim stołem”. Zmiana URL dopiero po weryfikacji mocy SEO.' },
+        { label: 'Zestaw narożny z regulowanym stołem', note: 'Scalony z „Narożnik z regulowanym stołem”. Zmiana URL dopiero po weryfikacji mocy SEO.' }
       ]
     },
     {
@@ -435,27 +470,26 @@
       tile: { title: 'Fotele wiszące – bestsellery', text: 'Najczęściej wybierane kokony Malibu i Giardo.', url: u('fotele-ogrodowe/fotele-wiszace'), img: 'https://rattanownia.pl/wp-content/uploads/2024/01/fotel-wiszacy-ogrodowy-kokon-bezowy-czarna-poduszka-malibu-430x430.webp' }
     },
     {
-      id: 'stoly', label: 'Stoły ogrodowe', url: u('stoly-ogrodowe'), note: 'Zostaje osobną pozycją i osobnym URL-em (decyzja: nie łączymy z krzesłami).',
+      id: 'stoly-krzesla', label: 'Stoły i krzesła ogrodowe', url: TOP1.url, tag: 'new',
+      note: 'Jedna pozycja w menu zamiast dwóch (Stoły ogrodowe + Krzesła ogrodowe). Prowadzi do istniejącej strony TOP 1 /stoly-i-krzesla-ogrodowe/ (185 tys. wyświetleń w GSC), URL bez zmian. Kategorie /stoly-ogrodowe/ i /krzesla-i-fotele-ogrodowe/ zostają jako bloki w rozwinięciu.',
       columns: [
-        { title: 'Stoły ogrodowe', url: u('stoly-ogrodowe'), items: [
+        { title: 'Stoły ogrodowe', url: u('stoly-ogrodowe'), tag: 'moved', note: 'Blok w rozwinięciu (wcześniej osobna pozycja w menu). URL bez zmian.', items: [
           { label: 'Stoły ogrodowe technorattanowe', url: u('stoly-ogrodowe/stoly-ogrodowe-technorattanowe') },
           { label: 'Stoły ogrodowe aluminiowe', url: u('stoly-ogrodowe/stoly-ogrodowe-aluminiowe') },
           { label: 'Stoły ogrodowe z blatem szklanym', url: u('stoly-ogrodowe/stoly-ogrodowe-z-blatem-szklanym') },
-          { label: 'Stoły ogrodowe z blatem polywood', url: u('stoly-ogrodowe/stoly-ogrodowe-z-blatem-polywood') },
-          { label: 'Stoliki balkonowe', url: u('stoly-ogrodowe/stoliki-balkonowe') }
+          { label: 'Stoły ogrodowe z blatem polywood', url: u('stoly-ogrodowe/stoly-ogrodowe-z-blatem-polywood') }
         ] },
-        { title: 'Komplety', url: TOP1.url, items: [TOP1] }
-      ]
-    },
-    {
-      id: 'krzesla', label: 'Krzesła ogrodowe', url: u('krzesla-i-fotele-ogrodowe'), note: 'Zostaje osobną pozycją i osobnym URL-em (decyzja: nie łączymy ze stołami).',
-      columns: [
-        { title: 'Krzesła ogrodowe', url: u('krzesla-i-fotele-ogrodowe'), items: [
+        { title: 'Krzesła ogrodowe', url: u('krzesla-i-fotele-ogrodowe'), tag: 'moved', note: 'Blok w rozwinięciu (wcześniej osobna pozycja w menu). URL bez zmian.', items: [
           { label: 'Krzesła aluminiowe', url: u('krzesla-i-fotele-ogrodowe/krzesla-aluminiowe') },
           { label: 'Krzesła ogrodowe składane', url: u('krzesla-i-fotele-ogrodowe/krzesla-ogrodowe-skladane') },
           { label: 'Krzesła technorattanowe', url: u('krzesla-i-fotele-ogrodowe/krzesla-technorattanowe') }
         ] },
-        { title: 'Komplety', url: TOP1.url, items: [TOP1] }
+        { title: 'Stoliki i krzesła balkonowe', url: u('stoly-ogrodowe/stoliki-balkonowe'), tag: 'new', note: 'Drugi link do mebli balkonowych. Dziś prowadzi do Stolików balkonowych, docelowo do /meble-balkonowe/.', items: [] }
+      ],
+      tile: { title: 'Stoły i krzesła – komplety', text: 'Dobierz stół i krzesła w jednym zestawie.', url: TOP1.url, img: 'https://rattanownia.pl/wp-content/uploads/2026/07/3499-6.png' },
+      removed: [
+        { label: 'Stoły ogrodowe (osobna pozycja w 1. poziomie)', note: 'Strona /stoly-ogrodowe/ zostaje, link jest blokiem w rozwinięciu.' },
+        { label: 'Krzesła ogrodowe (osobna pozycja w 1. poziomie)', note: 'Strona /krzesla-i-fotele-ogrodowe/ zostaje, link jest blokiem w rozwinięciu.' }
       ]
     },
     {
@@ -526,6 +560,7 @@
     short: { label: 'Krótsza etykieta', cls: 'tag-short' },
     seo: { label: 'Poprawka SEO', cls: 'tag-seo' },
     decide: { label: 'Do decyzji', cls: 'tag-decide' },
-    season: { label: 'Sezonowa', cls: 'tag-season' }
+    season: { label: 'Sezonowa', cls: 'tag-season' },
+    merged: { label: 'Scalone', cls: 'tag-merged' }
   };
 })();

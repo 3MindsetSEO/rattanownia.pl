@@ -26,11 +26,19 @@
         <button type="button" data-menu="current">Obecne</button>
       </div>
       <label class="ctl">
-        <span>Sezon wyprzedaży</span>
+        <span>Akcja (zakładka Promocje)</span>
         <select id="seasonSelect"></select>
       </label>
+      <label class="switch" id="promoWrap"><input type="checkbox" id="promoToggle" checked><span class="switch__ui"></span><span>Zakładka Promocje</span></label>
+      <label class="ctl">
+        <span>Ogrzewacze w menu</span>
+        <select id="heatersSelect">
+          <option value="auto">Automatycznie (martwy okres)</option>
+          <option value="on">Zawsze</option>
+          <option value="off">Nigdy</option>
+        </select>
+      </label>
       <label class="switch"><input type="checkbox" id="tagsToggle" checked><span class="switch__ui"></span><span>Oznaczenia zmian</span></label>
-      <label class="switch" id="balconyWrap"><input type="checkbox" id="balconyToggle"><span class="switch__ui"></span><span>Meble balkonowe w 1. poziomie <em>(docelowo)</em></span></label>
       <button type="button" class="btn-ghost" id="changesBtn">Lista zmian</button>
     </div>
     <button type="button" class="demo-bar__toggle" id="demoToggle" aria-expanded="true" aria-controls="demoControls">Ustawienia</button>
@@ -127,7 +135,7 @@
 
   <section class="container section">
     <h2 class="section-title" id="saleSectionTitle">Wyprzedaż</h2>
-    <p class="section-note" id="saleSectionNote">Sekcja na stronie głównej zmienia nazwę razem z zakładką w menu.</p>
+    <p class="section-note" id="saleSectionNote">Sekcja na stronie głównej zmienia nazwę razem z sezonową zakładką w menu.</p>
     <div class="products" data-sec="PROMOCJE"></div>
   </section>
 

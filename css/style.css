@@ -32,6 +32,7 @@ button, select, input { font: inherit; color: inherit; }
 .tag-decide { background: #d48a00; }
 .tag-season { background: #7b3fa0; }
 .tag-removed { background: #c0392b; }
+.tag-merged { background: #0f7c7c; }
 
 .menu-label { display: inline-block; vertical-align: middle; font-size: 10px; line-height: 1; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; padding: 3px 6px 2px; border-radius: 3px; color: #fff; background: var(--red); margin-left: 6px; white-space: nowrap; }
 .menu-label--green { background: #2e8b57; }
@@ -110,13 +111,6 @@ button, select, input { font: inherit; color: inherit; }
 .nav-list.is-tighter .nav-link .tag { display: none; }
 .nav-list.is-tightest .nav-link { padding: 0 6px; font-size: 12.8px; }
 .nav-list.is-tightest .menu-label { display: none; }
-.nav-item--sale > .nav-link { color: var(--red); font-weight: 600; }
-.nav-item--sale.theme-green > .nav-link { color: #3e6d2c; }
-.nav-item--sale.theme-sun > .nav-link { color: #b57600; }
-.nav-item--sale.theme-amber > .nav-link { color: #a2501a; }
-.nav-item--sale.theme-black > .nav-link { color: #fff; background: #111; }
-.nav-item--sale.theme-black > .nav-link::after { background: #ffd34d; }
-.nav-item--sale.theme-black .menu-label { background: #ffd34d; color: #111; }
 
 /* ---------- Mega menu ---------- */
 .mega-host { position: absolute; left: 0; right: 0; top: 100%; background: #fff; box-shadow: var(--shadow); border-top: 1px solid var(--line); opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .18s, transform .18s, visibility .18s; max-height: calc(100vh - 160px); overflow: auto; }
@@ -346,3 +340,72 @@ button, select, input { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
 }
+
+
+.nav-list .nav-item--sale > .nav-link { color: var(--red); font-weight: 600; }
+/* ---------- Zakładka akcji: inny styl linku dla każdej okazji ---------- */
+.ev-icon { font-style: normal; margin-right: 6px; font-size: 1em; line-height: 1; }
+.nav-item--event > .nav-link { font-weight: 600; }
+.nav-item--event > .nav-link > span, .nav-item--event > .nav-link > .ev-icon { position: relative; z-index: 1; }
+.nav-item--event > .nav-link::before { content: ''; position: absolute; inset: 9px 4px; border-radius: 20px; z-index: 0; transition: transform .2s; }
+.nav-item--event:hover > .nav-link::before, .nav-item--event.is-open > .nav-link::before { transform: scale(1.04); }
+.nav-item--event > .nav-link::after { display: none; }
+/* standard: Promocje – czerwony tekst, znak % w kółku */
+.nav-list .nav-item.ev-standard > .nav-link { color: var(--red); }
+.nav-list .nav-item.ev-standard > .nav-link::before { border: 1.5px solid rgba(212,18,18,.35); }
+.ev-standard .ev-icon { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--red); color: #fff; font-size: 11px; font-weight: 700; }
+/* wiosna: zielona pastelowa pigułka */
+.nav-list .nav-item.ev-wiosna > .nav-link { color: #2f6b22; }
+.nav-list .nav-item.ev-wiosna > .nav-link::before { background: linear-gradient(90deg, #e3f3d8, #f2f9e9); border: 1px solid #b9dca2; }
+/* lato: żółto-pomarańczowa pigułka */
+.nav-list .nav-item.ev-lato > .nav-link { color: #6b4300; }
+.nav-list .nav-item.ev-lato > .nav-link::before { background: linear-gradient(90deg, #ffd65c, #ffb238); box-shadow: 0 2px 8px rgba(255,170,0,.35); }
+/* jesień: ciepły gradient, biały tekst */
+.nav-list .nav-item.ev-jesien > .nav-link { color: #fff; }
+.nav-list .nav-item.ev-jesien > .nav-link::before { background: linear-gradient(90deg, #a2471a, #d07a2a); }
+/* Black Week: czarna pigułka, żółty tekst */
+.nav-list .nav-item.ev-black-week > .nav-link { color: #ffd34d; letter-spacing: .04em; text-transform: uppercase; font-size: 13px; }
+.nav-list .nav-item.ev-black-week > .nav-link::before { background: #111; border-radius: 4px; inset: 10px 2px; }
+/* Black Friday: czarno-złoty, pulsujący punkt */
+.nav-list .nav-item.ev-black-friday > .nav-link { color: #fff; letter-spacing: .06em; text-transform: uppercase; font-size: 13px; }
+.nav-list .nav-item.ev-black-friday > .nav-link::before { background: linear-gradient(90deg, #000, #2b2b2b); border: 1px solid #d4af37; border-radius: 4px; inset: 10px 2px; }
+.ev-black-friday .ev-icon { color: #ff3b3b; animation: evPulse 1.2s ease-in-out infinite; font-size: 10px; }
+@keyframes evPulse { 50% { opacity: .25; } }
+/* ogrzewacze w nawigacji */
+.nav-list .nav-item--heat > .nav-link { color: #b3480f; font-weight: 600; }
+.nav-item--heat > .nav-link > span::before { content: '🔥'; margin-right: 5px; }
+.nav-item--heat .menu-label { background: #e0601a; }
+
+/* chip w panelu zmian i w menu mobilnym */
+.ev-chip { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+.ev-chip.ev-standard { color: var(--red); border: 1.5px solid rgba(212,18,18,.35); }
+.ev-chip.ev-wiosna { color: #2f6b22; background: #e3f3d8; }
+.ev-chip.ev-lato { color: #6b4300; background: #ffc94a; }
+.ev-chip.ev-jesien { color: #fff; background: linear-gradient(90deg, #a2471a, #d07a2a); }
+.ev-chip.ev-black-week { color: #ffd34d; background: #111; border-radius: 4px; text-transform: uppercase; }
+.ev-chip.ev-black-friday { color: #fff; background: #000; border: 1px solid #d4af37; border-radius: 4px; text-transform: uppercase; }
+.ev-chip.ev-black-friday .ev-icon { color: #ff3b3b; font-size: 9px; }
+.ev-chip .ev-icon, .m-top .ev-icon { margin-right: 6px; }
+.m-top.is-sale > summary { color: var(--red); font-weight: 600; }
+.m-top.is-event > summary { font-weight: 600; }
+.m-top.ev-standard > summary { color: var(--red); }
+.m-top.ev-wiosna > summary { background: #e3f3d8; color: #2f6b22; }
+.m-top.ev-lato > summary { background: #ffc94a; color: #6b4300; }
+.m-top.ev-jesien > summary { background: linear-gradient(90deg, #a2471a, #d07a2a); color: #fff; }
+.m-top.ev-black-week > summary { background: #111; color: #ffd34d; text-transform: uppercase; }
+.m-top.ev-black-friday > summary { background: #000; color: #fff; text-transform: uppercase; border-left: 4px solid #d4af37; }
+.m-top.ev-jesien > summary::after, .m-top.ev-black-week > summary::after, .m-top.ev-black-friday > summary::after { color: rgba(255,255,255,.7); }
+.m-top.ev-standard .ev-icon { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--red); color: #fff; font-size: 11px; }
+.m-top.ev-black-friday .ev-icon { color: #ff3b3b; }
+/* motyw 'bw' (Black Week) dla kafla, banera i paska */
+.promo-bar.theme-bw { background: #111; } .promo-bar.theme-bw a { color: #ffd34d; }
+.mega-tile--season.theme-bw, .m-season.theme-bw { background: #111; color: #fff; }
+.mega-tile--season.theme-bw .mega-tile__kicker { color: #ffd34d; }
+.mega-tile--season.theme-bw li a { border-color: rgba(255,255,255,.15); }
+.hero__slide--season.theme-bw { background: repeating-linear-gradient(135deg, #111 0 22px, #1b1b1b 22px 44px); }
+.hero__slide--season.theme-bw .hero__kicker { color: #ffd34d; }
+.mega-tile--season.theme-black { border: 1px solid #d4af37; }
+.hero__slide--season.theme-black h1 { color: #f4d77a; }
+
+.m-top.is-heat > summary { color: #b3480f; font-weight: 600; }
+.m-top.is-heat > summary > span::before { content: '🔥'; margin-right: 5px; }

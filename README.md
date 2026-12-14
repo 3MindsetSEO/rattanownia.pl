@@ -6,15 +6,18 @@ Czysty HTML, CSS i JavaScript, bez bibliotek i bez kroku budowania.
 
 ## Co można sprawdzić
 
+Stan po spotkaniu 11.12.2026:
+
 - **Rekomendowane 2027 / Obecne** – przełącznik porównuje nowe menu z obecnym.
-- **Sezon wyprzedaży** – zakładka Promocje znika, zostaje jedna zakładka Wyprzedaż. Jej nazwa, etykieta, pasek promocyjny, baner i wyróżnione linki zmieniają się z sezonem: Wyprzedaż, Wyprzedaż wiosenna, letnia, jesienna, Black Week, Black Friday. Domyślnie sezon dobiera się automatycznie wg daty. Adres /kategoria-produktu/wyprzedaz/ zostaje ten sam.
-- **Oznaczenia zmian** – etykiety Nowe, Przeniesione, Krótsza etykieta, Poprawka SEO oraz lista pozycji, które znikają z danej zakładki. Po najechaniu na link widać jego adres i komentarz.
-- **Meble balkonowe w 1. poziomie** – wariant docelowy, pozwala sprawdzić, czy 9 pozycji mieści się w szerokości menu.
-- **Lista zmian** – panel z zasadami, tabelą sezonów i wszystkimi zmianami w podziale na kategorie.
+- **Zakładka Promocje** – stała pozycja w nawigacji (URL /kategoria-produktu/promocje/ bez zmian). Zmienia się tylko nazwa i wygląd linku zależnie od akcji: Promocje, Wyprzedaż wiosenna, letnia, jesienna, Black Week, Black Friday. Domyślnie akcja dobiera się automatycznie wg daty. Przełącznik pozwala też zobaczyć wariant bez tej zakładki (wtedy sezonowa jest Wyprzedaż).
+- **Ogrzewacze w menu** – wariant, w którym w martwym okresie dla mebli (jesień, Black Week, Black Friday, zima) Ogrzewacze tarasowe trafiają do głównej nawigacji. Tryby: automatycznie, zawsze, nigdy.
+- Stoły i krzesła ogrodowe połączone w jedną pozycję, URL-e bez zmian. Fotele ogrodowe (kokony) zostają osobno. Meble balkonowe schowane w Zestawach, z osobnym adresem. Narożniki bez zmian, dwie zdublowane podkategorie zestawów narożnych scalone.
+- **Oznaczenia zmian** – etykiety Nowe, Przeniesione, Scalone, Krótsza etykieta, Poprawka SEO oraz lista pozycji, które znikają z danej zakładki. Po najechaniu na link widać jego adres i komentarz.
+- **Lista zmian** – panel z zasadami, tabelą akcji i wszystkimi zmianami w podziale na kategorie.
 
 Istniejące strony otwierają się na rattanownia.pl w nowej karcie. Pozycje, których strony jeszcze nie ma (np. Meble balkonowe, Końcówki serii), pokazują komunikat z planowanym adresem.
 
-Widok można udostępnić linkiem z parametrami, np. `?sezon=black-week`, `?menu=obecne`, `?balkon=1`, `?oznaczenia=0`.
+Widok można udostępnić linkiem z parametrami, np. `?sezon=black-friday`, `?sezon=wiosna`, `?menu=obecne`, `?promocje=0`, `?ogrzewacze=on`, `?oznaczenia=0`.
 
 ## Pliki
 

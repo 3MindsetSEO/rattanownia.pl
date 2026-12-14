@@ -12,7 +12,8 @@
     menu: params.get('menu') === 'obecne' ? 'current' : '2027',
     season: SEASONS[params.get('sezon')] ? params.get('sezon') : 'auto',
     tags: params.get('oznaczenia') !== '0',
-    balcony: params.get('balkon') === '1'
+    promo: params.get('promocje') !== '0',
+    heaters: ['on', 'off'].indexOf(params.get('ogrzewacze')) > -1 ? params.get('ogrzewacze') : 'auto'
   };
 
   function saveState() {
@@ -20,13 +21,21 @@
     if (state.menu === 'current') p.set('menu', 'obecne');
     if (state.season !== 'auto') p.set('sezon', state.season);
     if (!state.tags) p.set('oznaczenia', '0');
-    if (state.balcony) p.set('balkon', '1');
+    if (!state.promo) p.set('promocje', '0');
+    if (state.heaters !== 'auto') p.set('ogrzewacze', state.heaters);
     var q = p.toString();
     history.replaceState(null, '', location.pathname + (q ? '?' + q : ''));
   }
 
   function seasonKey() { return state.season === 'auto' ? seasonForDate(new Date()) : state.season; }
   function season() { return SEASONS[seasonKey()]; }
+  function seasonLabel(forPromo) { var s = season(); return forPromo && s.promoLabel ? s.promoLabel : s.label; }
+  function heatersOn() {
+    if (state.heaters === 'auto') return HEATERS_SEASONS.indexOf(seasonKey()) > -1;
+    return state.heaters === 'on';
+  }
+  // Która zakładka niesie akcję sezonową: Promocje (gdy jest) albo Wyprzedaż
+  function seasonalUrl() { return 'https://rattanownia.pl/kategoria-produktu/' + (state.promo ? 'promocje' : 'wyprzedaz') + '/'; }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -38,21 +47,29 @@
   /* ---------- DANE MENU WG STANU ---------- */
   function getMenu() {
     if (state.menu === 'current') return MENU_CURRENT;
-    var s = season();
+    var s = season(), key = seasonKey();
     var list = MENU_2027.map(function (it) {
       var copy = Object.assign({}, it);
-      if (it.seasonal) { copy.label = s.label; copy.badge = s.badge; copy.theme = s.theme; }
-      if (it.id === 'zestawy' && state.balcony) {
-        copy.columns = it.columns.filter(function (c) { return !c.balcony; });
+      if (it.id === 'wyprzedaz') {
+        if (state.promo) {
+          copy.seasonal = false; copy.label = 'Wyprzedaż'; copy.badge = 'Mega rabaty'; copy.tag = null;
+          copy.note = 'Zwykła zakładka Wyprzedaży. Akcje sezonowe pokazuje zakładka Promocje obok.';
+          copy.removed = [
+            { label: 'Promocje (link w rozwinięciu)', note: 'Przeniesione do głównej nawigacji jako stała, sezonowa zakładka.' },
+            it.removed[1]
+          ];
+        } else {
+          copy.label = s.label; copy.badge = s.badge; copy.season = key;
+        }
       }
       return copy;
     });
-    if (state.balcony) {
-      var b = Object.assign({}, BALKON_TOP, {
-        columns: [{ title: 'Meble balkonowe', url: BALKON_TOP.url, pending: true, items: BALKON_TOP.items }]
-      });
-      var i = list.findIndex(function (x) { return x.id === 'zestawy'; });
-      list.splice(i + 1, 0, b);
+    if (state.promo) {
+      list.unshift(Object.assign({}, PROMO_TOP, { label: seasonLabel(true), badge: s.badge, season: key }));
+    }
+    if (heatersOn()) {
+      var at = list.findIndex(function (x) { return x.id === 'wyprzedaz'; }) + 1;
+      list.splice(at, 0, Object.assign({}, HEATERS_TOP));
     }
     return list;
   }
@@ -85,10 +102,14 @@
   function renderNav() {
     var menu = getMenu();
     navList.innerHTML = menu.map(function (it) {
-      var cls = 'nav-item' + (it.seasonal ? ' nav-item--sale theme-' + (it.theme || 'red') : '') + (it.id === 'wyprzedaz' && state.menu === 'current' ? ' nav-item--sale theme-red' : '');
+      var cls = 'nav-item';
+      if (it.season) cls += ' nav-item--event ev-' + it.season;
+      else if (it.id === 'wyprzedaz') cls += ' nav-item--sale';
+      if (it.id === 'ogrzewacze') cls += ' nav-item--heat';
+      var icon = it.season && SEASONS[it.season].icon ? '<i class="ev-icon" aria-hidden="true">' + SEASONS[it.season].icon + '</i>' : '';
       return '<li class="' + cls + '" data-id="' + it.id + '">' +
-        '<a class="nav-link"' + linkAttrs(it) + ' aria-haspopup="true" aria-expanded="false">' +
-        '<span>' + esc(it.label) + '</span>' + menuLabel(it.badge, it.theme) + (it.seasonal ? '' : tagHtml(it.tag)) + '</a></li>';
+        '<a class="nav-link"' + linkAttrs(it) + ' aria-haspopup="true" aria-expanded="false">' + icon +
+        '<span>' + esc(it.label) + '</span>' + (it.season ? '' : menuLabel(it.badge)) + (it.season ? '' : tagHtml(it.tag)) + '</a></li>';
     }).join('');
     fitNav();
     if (openId) openMega(openId, true);
@@ -105,6 +126,18 @@
   }
 
   function findItem(id) { return getMenu().filter(function (x) { return x.id === id; })[0]; }
+  function columnsOf(it) {
+    if (it.id !== 'promocje') return it.columns;
+    var s = season();
+    return [
+      { title: 'Aktualna akcja', url: it.url, items: s.featured },
+      { title: 'Zobacz też', url: null, items: [
+        { label: 'Wyprzedaż', url: 'https://rattanownia.pl/kategoria-produktu/wyprzedaz/' },
+        { label: 'Outlet do -60%', url: 'https://rattanownia.pl/kategoria-produktu/outlet/' },
+        { label: 'Nowości', url: 'https://rattanownia.pl/nowosci/' }
+      ] }
+    ];
+  }
 
   function columnHtml(c) {
     var head = c.url
@@ -118,13 +151,13 @@
 
   function tileHtml(it) {
     var t;
-    if (it.id === 'wyprzedaz') {
+    if (it.season || (it.id === 'wyprzedaz' && state.menu === 'current')) {
       var s = state.menu === 'current' ? SEASONS.standard : season();
       return '<div class="mega-tile mega-tile--season theme-' + s.theme + '">' +
-        '<span class="mega-tile__kicker">' + esc(state.menu === 'current' ? 'Wyprzedaż' : s.label) + '</span>' +
+        '<span class="mega-tile__kicker">' + esc(state.menu === 'current' ? 'Wyprzedaż' : it.label) + '</span>' +
         '<strong>' + esc(s.headline) + '</strong>' +
         '<ul>' + s.featured.map(function (f) { return '<li><a' + linkAttrs(f) + '>' + esc(f.label) + ' →</a></li>'; }).join('') + '</ul>' +
-        (state.menu === '2027' && state.tags ? '<small class="mega-tile__note">Wyróżnienia zmieniają się z sezonem, adres /wyprzedaz/ zostaje.</small>' : '') +
+        (state.menu === '2027' && state.tags ? '<small class="mega-tile__note">Wyróżnienia zmieniają się z akcją, adres ' + esc(path(it.url)) + ' zostaje.</small>' : '') +
         '</div>';
     }
     if (!it.tile || state.menu === 'current') return '';
@@ -158,10 +191,11 @@
       $('.nav-link', li).setAttribute('aria-expanded', on ? 'true' : 'false');
     });
     var note = state.menu === '2027' && state.tags && it.note ? '<p class="mega-note">' + tagHtml(it.tag) + ' ' + esc(it.note) + '</p>' : '';
-    var cols = it.columns.length;
+    var columns = columnsOf(it);
+    var cols = columns.length;
     megaHost.innerHTML = '<div class="mega container" role="region" aria-label="' + esc(it.label) + '">' + note +
       '<div class="mega-grid cols-' + Math.min(cols, 7) + (tileHtml(it) ? ' has-tile' : '') + '">' +
-      '<div class="mega-cols">' + it.columns.map(columnHtml).join('') + '</div>' + tileHtml(it) + '</div>' +
+      '<div class="mega-cols">' + columns.map(columnHtml).join('') + '</div>' + tileHtml(it) + '</div>' +
       removedHtml(it) + USP + '</div>';
     megaHost.classList.add('is-open');
   }
@@ -217,7 +251,7 @@
   function renderMobile() {
     var menu = getMenu();
     $('#mnavBody').innerHTML = menu.map(function (it) {
-      var cols = it.columns.map(function (c) {
+      var cols = columnsOf(it).map(function (c) {
         var head = c.url ? '<a class="m-col__title"' + linkAttrs(c) + '>' + esc(c.title) + tagHtml(c.tag) + '</a>' : '<span class="m-col__title">' + esc(c.title) + tagHtml(c.tag) + '</span>';
         if (!c.items || !c.items.length) return '<div class="m-col">' + head + noteLine(c) + '</div>';
         return '<details class="m-col"><summary>' + esc(c.title) + tagHtml(c.tag) + '</summary>' + noteLine(c) +
@@ -226,15 +260,17 @@
           '</ul></details>';
       }).join('');
       var extra = '';
-      if (it.id === 'wyprzedaz') {
+      if (it.season || (it.id === 'wyprzedaz' && state.menu === 'current')) {
         var s = state.menu === 'current' ? SEASONS.standard : season();
         extra = '<div class="m-season theme-' + s.theme + '"><strong>' + esc(s.headline) + '</strong>' +
           s.featured.map(function (f) { return '<a' + linkAttrs(f) + '>' + esc(f.label) + ' →</a>'; }).join('') + '</div>';
       }
       if (it.tile && state.menu === '2027') extra = '<a class="m-tile"' + linkAttrs(it.tile) + '>' + esc(it.tile.title) + ' →' + tagHtml(it.tile.tag) + '</a>';
       var removed = (state.tags && state.menu === '2027' && it.removed) ? '<div class="m-removed"><b>Znika z tej zakładki:</b>' + it.removed.map(function (r) { return '<span><s>' + esc(r.label) + '</s> – ' + esc(r.note) + '</span>'; }).join('') + '</div>' : '';
-      return '<details class="m-top' + (it.seasonal || it.id === 'wyprzedaz' ? ' is-sale theme-' + (it.theme || 'red') : '') + '">' +
-        '<summary><span>' + esc(it.label) + '</span>' + menuLabel(it.badge, it.theme) + tagHtml(it.tag) + '</summary>' +
+      var mcls = it.season ? ' is-event ev-' + it.season : (it.id === 'wyprzedaz' ? ' is-sale' : (it.id === 'ogrzewacze' ? ' is-heat' : ''));
+      var micon = it.season && SEASONS[it.season].icon ? '<i class="ev-icon" aria-hidden="true">' + SEASONS[it.season].icon + '</i>' : '';
+      return '<details class="m-top' + mcls + '">' +
+        '<summary>' + micon + '<span>' + esc(it.label) + '</span>' + (it.season ? '' : menuLabel(it.badge)) + tagHtml(it.tag) + '</summary>' +
         '<div class="m-panel">' + noteLine(it) + '<a class="m-all-top"' + linkAttrs(it) + '>Zobacz: ' + esc(it.label) + '</a>' + extra + cols + removed + '</div></details>';
     }).join('');
   }
@@ -296,7 +332,9 @@
       : s.bar;
     var pb = $('#promoBar');
     pb.className = 'promo-bar theme-' + (state.menu === 'current' ? 'olive' : s.theme);
-    $('#promoTrack').innerHTML = bar.map(function (t, i) { return '<a href="https://rattanownia.pl/kategoria-produktu/wyprzedaz/" target="_blank" rel="noopener" class="' + (i === 0 ? 'is-on' : '') + '">' + esc(t) + '</a>'; }).join('');
+    var surl = state.menu === 'current' ? 'https://rattanownia.pl/kategoria-produktu/wyprzedaz/' : seasonalUrl();
+    $('#seasonSlide').href = surl;
+    $('#promoTrack').innerHTML = bar.map(function (t, i) { return '<a href="' + surl + '" target="_blank" rel="noopener" class="' + (i === 0 ? 'is-on' : '') + '">' + esc(t) + '</a>'; }).join('');
     promoIdx = 0;
     clearInterval(promoTimer);
     promoTimer = setInterval(function () {
@@ -309,10 +347,10 @@
 
     var slide = $('#seasonSlide');
     slide.className = 'hero__slide hero__slide--season theme-' + s.theme;
-    $('#seasonKicker').textContent = state.menu === 'current' ? 'Wyprzedaż' : s.label;
+    $('#seasonKicker').textContent = state.menu === 'current' ? 'Wyprzedaż' : seasonLabel(state.promo);
     $('#seasonHeadline').textContent = s.headline;
     $('#seasonLead').textContent = s.lead;
-    $('#saleSectionTitle').textContent = state.menu === 'current' ? 'Promocje' : s.label;
+    $('#saleSectionTitle').textContent = state.menu === 'current' ? 'Promocje' : seasonLabel(state.promo);
     $('#saleSectionNote').hidden = !(state.menu === '2027' && state.tags);
   }
 
@@ -365,7 +403,7 @@
 
   /* ---------- STOPKA ---------- */
   function renderFooter() {
-    var items = getMenu().filter(function (x) { return x.id !== 'wyprzedaz'; }).map(function (it) {
+    var items = getMenu().filter(function (x) { return ['wyprzedaz', 'promocje', 'ogrzewacze'].indexOf(x.id) < 0; }).map(function (it) {
       return '<li><a' + linkAttrs(it) + '>' + esc(it.label) + tagHtml(it.tag) + '</a></li>';
     });
     if (state.menu === '2027') {
@@ -380,23 +418,25 @@
     var html = '<section><h3>Zasady</h3><ul class="rules">' +
       '<li>Zmieniamy nazwy i miejsca w menu, <b>nie adresy URL</b>. H1 i meta title zachowują frazy.</li>' +
       '<li>Przekierowania 301 tylko po sprawdzeniu danych z GSC.</li>' +
-      '<li>Zakładka <b>Promocje</b> znika. Zostaje jedna zakładka <b>Wyprzedaż</b>, której nazwa i wyróżnienia zmieniają się z sezonem.</li>' +
-      '<li>Stoły i krzesła zostają osobnymi pozycjami. Strona TOP 1 „Stoły i krzesła ogrodowe” bez zmian, linkowana z obu bloków.</li>' +
-      '<li>Meble balkonowe: na razie blok w Zestawach, kategoria od razu jako główna (/meble-balkonowe/), docelowo osobna pozycja w menu.</li>' +
+      '<li><b>Promocje</b> to stała zakładka w nawigacji. Zmienia się tylko jej nazwa i wygląd linku zależnie od akcji (Black Friday, Black Week, wyprzedaż wiosenna, letnia, jesienna), URL /promocje/ bez zmian. Obok zostaje zwykła zakładka Wyprzedaż.</li>' +
+      '<li>Wariant: w martwym okresie dla mebli (jesień, Black Week / Black Friday, zima) <b>Ogrzewacze tarasowe</b> trafiają do głównej nawigacji, ten sam URL co w Wyposażeniu.</li>' +
+      '<li>Narożniki bez zmian. Dwie zdublowane podkategorie zestawów narożnych scalamy z odpowiednikami w Narożnikach; zmiana URL zależy od weryfikacji mocy SEO.</li>' +
+      '<li>Stoły i krzesła łączymy w jedną pozycję „Stoły i krzesła ogrodowe”. Prowadzi do istniejącej strony TOP 1, URL-e kategorii stołów i krzeseł bez zmian.</li>' +
+      '<li>Meble balkonowe schowane w Zestawach mebli ogrodowych, z osobnym adresem /meble-balkonowe/. Fotele ogrodowe (kokony) zostają osobną kategorią.</li>' +
       '</ul></section>';
-    html += '<section><h3>Sezony zakładki Wyprzedaż</h3><table class="seasons"><thead><tr><th>Etykieta w menu</th><th>Kiedy</th><th>Wyróżniamy</th></tr></thead><tbody>' +
+    html += '<section><h3>Nazwy zakładki Promocje wg akcji</h3><table class="seasons"><thead><tr><th>Etykieta w menu</th><th>Kiedy</th><th>Wyróżniamy</th></tr></thead><tbody>' +
       Object.keys(SEASONS).map(function (k) {
         var s = SEASONS[k];
-        return '<tr><td><span class="menu-label menu-label--' + s.theme + '">' + esc(s.label) + '</span></td><td>' + esc(s.period) + '</td><td>' + s.featured.map(function (f) { return esc(f.label); }).join(', ') + '</td></tr>';
-      }).join('') + '</tbody></table><p class="small">Adres zawsze ten sam: /kategoria-produktu/wyprzedaz/. Zmienia się tylko etykieta, baner i linki wyróżnione.</p></section>';
+        return '<tr><td><span class="ev-chip ev-' + k + '"><i class="ev-icon">' + (s.icon || '') + '</i>' + esc(s.promoLabel || s.label) + '</span></td><td>' + esc(s.period) + '</td><td>' + s.featured.map(function (f) { return esc(f.label); }).join(', ') + '</td></tr>';
+      }).join('') + '</tbody></table><p class="small">Adres zawsze ten sam: /kategoria-produktu/promocje/. Zmienia się tylko etykieta, styl linku, baner i linki wyróżnione. Ogrzewacze w głównym menu (tryb automatyczny): jesień, Black Week, Black Friday i zima.</p></section>';
 
-    MENU_2027.forEach(function (it) {
+    [PROMO_TOP, HEATERS_TOP].concat(MENU_2027).forEach(function (it) {
       var rows = [];
       function add(o, name, ctx) {
         if (!o.tag && !o.note) return;
         rows.push('<li>' + (o.tag ? tagHtmlForce(o.tag) : '') + ' <b>' + esc(name) + '</b>' + (ctx ? ' <span class="ctx">(' + esc(ctx) + ')</span>' : '') + (o.note ? '<br><small>' + esc(o.note) + '</small>' : '') + '</li>');
       }
-      add(it, it.label || 'Wyprzedaż (sezonowa)');
+      add(it, it.label || (it.id === 'promocje' ? 'Promocje (sezonowa)' : 'Wyprzedaż'));
       it.columns.forEach(function (c) {
         add(c, c.title);
         (c.items || []).forEach(function (i) { add(i, i.label, c.title); });
@@ -405,7 +445,7 @@
       (it.removed || []).forEach(function (r) {
         rows.push('<li><span class="tag tag-removed">Znika z menu</span> <b><s>' + esc(r.label) + '</s></b><br><small>' + esc(r.note) + '</small></li>');
       });
-      html += '<section><h3>' + esc(it.label || 'Wyprzedaż') + '</h3>' + (rows.length ? '<ul class="chg">' + rows.join('') + '</ul>' : '<p class="small">Bez zmian.</p>') + '</section>';
+      html += '<section><h3>' + esc(it.label || (it.id === 'promocje' ? 'Promocje' : 'Wyprzedaż')) + '</h3>' + (rows.length ? '<ul class="chg">' + rows.join('') + '</ul>' : '<p class="small">Bez zmian.</p>') + '</section>';
     });
     $('#changesBody').innerHTML = html;
   }
@@ -428,9 +468,9 @@
   var sel = $('#seasonSelect');
   function renderSeasonSelect() {
     var autoKey = seasonForDate(new Date());
-    sel.innerHTML = '<option value="auto">Automatycznie wg daty (dziś: ' + esc(SEASONS[autoKey].label) + ')</option>' +
+    sel.innerHTML = '<option value="auto">Automatycznie wg daty (dziś: ' + esc(SEASONS[autoKey].promoLabel || SEASONS[autoKey].label) + ')</option>' +
       Object.keys(SEASONS).map(function (k) {
-        return '<option value="' + k + '">' + esc(SEASONS[k].label) + ' – ' + esc(SEASONS[k].period) + '</option>';
+        return '<option value="' + k + '">' + esc(SEASONS[k].promoLabel || SEASONS[k].label) + ' – ' + esc(SEASONS[k].period) + '</option>';
       }).join('');
     sel.value = state.season;
   }
@@ -440,7 +480,8 @@
     b.addEventListener('click', function () { state.menu = b.dataset.menu; update(); });
   });
   $('#tagsToggle').addEventListener('change', function (e) { state.tags = e.target.checked; update(); });
-  $('#balconyToggle').addEventListener('change', function (e) { state.balcony = e.target.checked; update(); });
+  $('#promoToggle').addEventListener('change', function (e) { state.promo = e.target.checked; update(); });
+  $('#heatersSelect').addEventListener('change', function (e) { state.heaters = e.target.value; update(); });
   $('#demoToggle').addEventListener('click', function () {
     var bar = $('#demoBar');
     var open = bar.classList.toggle('is-collapsed') === false;
@@ -450,11 +491,16 @@
   function syncControls() {
     $$('[data-menu]').forEach(function (b) { b.classList.toggle('is-active', b.dataset.menu === state.menu); });
     $('#tagsToggle').checked = state.tags;
-    $('#balconyToggle').checked = state.balcony;
+    $('#promoToggle').checked = state.promo;
+    $('#heatersSelect').value = state.heaters;
     var is2027 = state.menu === '2027';
     sel.disabled = !is2027;
-    $('#balconyToggle').disabled = !is2027;
-    $('#balconyWrap').classList.toggle('is-disabled', !is2027);
+    $('#promoToggle').disabled = !is2027;
+    $('#heatersSelect').disabled = !is2027;
+    $('#promoWrap').classList.toggle('is-disabled', !is2027);
+    $('#heatersSelect').closest('.ctl').classList.toggle('is-disabled', !is2027);
+    var lbl = $('#seasonSelect').closest('.ctl').querySelector('span');
+    lbl.textContent = state.promo ? 'Akcja (zakładka Promocje)' : 'Akcja (zakładka Wyprzedaż)';
     sel.closest('.ctl').classList.toggle('is-disabled', !is2027);
     document.body.classList.toggle('tags-on', state.tags && is2027);
     document.body.classList.toggle('view-current', !is2027);
