@@ -21,72 +21,112 @@
   var B = 'https://rattanownia.pl/kategoria-produktu/';
   function u(p) { return B + p + '/'; }
 
-  /* ---------- SEZONOWA WYPRZEDAŻ ---------- */
-  // Adres zawsze ten sam: /kategoria-produktu/wyprzedaz/ – zmienia się tylko etykieta i wyróżnienia.
+  /* ---------- AKCJE SPRZEDAŻOWE (zakładka Promocje) ---------- */
+  // Adres zawsze ten sam: /kategoria-produktu/promocje/ – zmienia się etykieta, styl linku, baner i wyróżnienia.
+  // Kalendarz wg „Kalendarza promocji po korekcie” od klienta (16.12.2026).
+  //
+  // Rodzaje wyróżnionych linków (pole kind):
+  //   promo – automatyczna lista produktów z OBNIŻONĄ CENĄ w danej kategorii (cena promocyjna w CMS, nawet -1%),
+  //           adres /promocje/?kategoria=… – osobno od podkategorii Wyprzedaż
+  //   sale  – podkategoria Wyprzedaż (produkty ręcznie oznaczone w CMS jako wyprzedaż)
+  //   cat   – zwykła kategoria / strona
+  var PROMO_NOTE = 'Automatyczna lista: wszystkie produkty z tej kategorii, które mają w CMS obniżoną cenę (nawet o 1%). Osobno od podkategorii Wyprzedaż.';
+  function promo(label, slug) {
+    return { label: label, kind: 'promo', url: u('promocje') + '?kategoria=' + slug, pending: true, note: PROMO_NOTE };
+  }
+  function sale(label, path, pending) {
+    var o = { label: label, kind: 'sale', url: u(path) };
+    if (pending) { o.pending = true; o.note = 'Podkategoria Wyprzedaży – produkty oznaczone w CMS jako wyprzedaż. Adres do ustalenia.'; }
+    return o;
+  }
+  function cat(label, path, extra) { return Object.assign({ label: label, kind: 'cat', url: u(path) }, extra || {}); }
+  window.promoLink = promo; window.saleLink = sale; window.catLink = cat;
+
   window.SEASONS = {
     standard: {
-      name: 'Promocje / Wyprzedaż (poza akcjami)',
-      label: 'Wyprzedaż',
-      promoLabel: 'Promocje',
+      name: 'Promocje',
+      label: 'Promocje',
       icon: '%',
       badge: 'Mega rabaty',
-      period: 'grudzień – luty (poza akcjami)',
+      period: 'styczeń – luty',
       theme: 'red',
-      bar: ['WYPRZEDAŻ MEBLI OGRODOWYCH DO -40%', 'Raty 0% na zakupy powyżej 3000 zł', 'Do -50% na wybrane kokony ogrodowe'],
-      headline: 'Wyprzedaż mebli ogrodowych do -40%',
-      lead: 'Ostatnie sztuki, końcówki serii i meble powystawowe w najniższych cenach.',
+      bar: ['PROMOCJE – zimowe ceny mebli ogrodowych', 'Raty 0% na zakupy powyżej 3000 zł', 'Outlet do -60% – ostatnie sztuki'],
+      headline: 'Zimowe promocje na meble ogrodowe',
+      lead: 'Kup taniej przed sezonem: wyprzedaż mebli ogrodowych, foteli wiszących i ogrzewaczy.',
       featured: [
-        { label: 'Wyprzedaż mebli ogrodowych', url: u('wyprzedaz/wyprzedaz-mebli-ogrodowych') },
-        { label: 'Wyprzedaż foteli wiszących', url: u('wyprzedaz/wyprzedaz-foteli-ogrodowych') },
-        { label: 'Outlet do -60%', url: u('outlet') }
+        sale('Wyprzedaż mebli ogrodowych', 'wyprzedaz/wyprzedaz-mebli-ogrodowych'),
+        sale('Wyprzedaż foteli wiszących', 'wyprzedaz/wyprzedaz-foteli-ogrodowych'),
+        sale('Wyprzedaż ogrzewaczy tarasowych', 'wyprzedaz', true),
+        cat('Outlet do -60%', 'outlet')
       ]
     },
     wiosna: {
-      name: 'Wyprzedaż wiosenna',
-      label: 'Wyprzedaż wiosenna',
-      icon: '🌱',
+      name: 'Wiosenne promocje %',
+      label: 'Wiosenne promocje %',
+      icon: '🍃',
       badge: 'Nowy sezon',
-      period: 'marzec – maj',
+      period: 'marzec – I połowa kwietnia',
       theme: 'green',
-      bar: ['WYPRZEDAŻ WIOSENNA – meble ogrodowe na nowy sezon', 'Raty 0% na zakupy powyżej 3000 zł', 'Narożniki i zestawy wypoczynkowe w niższych cenach'],
-      headline: 'Wiosenna wyprzedaż mebli ogrodowych',
-      lead: 'Przygotuj taras na sezon: zestawy, narożniki i fotele wiszące w promocyjnych cenach.',
+      bar: ['WIOSENNE PROMOCJE – meble ogrodowe na nowy sezon', 'Raty 0% na zakupy powyżej 3000 zł', 'Ostatnie ogrzewacze tarasowe w niższych cenach'],
+      headline: 'Wiosenne promocje na meble ogrodowe',
+      lead: 'Przygotuj taras na sezon: zestawy, narożniki i fotele wiszące w obniżonych cenach.',
       featured: [
-        { label: 'Zestawy mebli ogrodowych', url: u('zestawy-mebli-ogrodowych') },
-        { label: 'Narożniki ogrodowe', url: u('narozniki-ogrodowe') },
-        { label: 'Fotele wiszące', url: u('fotele-ogrodowe/fotele-wiszace') }
+        sale('Wyprzedaż ogrzewaczy tarasowych', 'wyprzedaz', true),
+        promo('Zestawy mebli ogrodowych', 'zestawy-mebli-ogrodowych'),
+        promo('Narożniki ogrodowe', 'narozniki-ogrodowe'),
+        promo('Fotele wiszące', 'fotele-wiszace')
+      ]
+    },
+    majowka: {
+      name: 'Majówka',
+      label: 'Majówka',
+      icon: '🍖',
+      badge: 'Majówka',
+      period: 'II połowa kwietnia – maj',
+      theme: 'lime',
+      bar: ['MAJÓWKA – meble ogrodowe, pergole i grille w promocji', 'Szybka wysyłka do 48 godzin', 'Raty 0% na zakupy powyżej 3000 zł'],
+      headline: 'Majówka na tarasie',
+      lead: 'Zestawy, narożniki, fotele wiszące, pergole i grille w majówkowych cenach.',
+      featured: [
+        promo('Zestawy mebli ogrodowych', 'zestawy-mebli-ogrodowych'),
+        promo('Narożniki ogrodowe', 'narozniki-ogrodowe'),
+        promo('Fotele wiszące', 'fotele-wiszace'),
+        promo('Pergole tarasowe', 'pergole-tarasowe'),
+        promo('Grille', 'grille-i-paleniska')
       ]
     },
     lato: {
-      name: 'Wyprzedaż letnia',
-      label: 'Wyprzedaż letnia',
-      icon: '☀',
+      name: 'Letnie okazje %',
+      label: 'Letnie okazje %',
+      icon: '✷',
       badge: 'Hity lata',
       period: 'czerwiec – sierpień',
       theme: 'sun',
-      bar: ['WYPRZEDAŻ LETNIA – parasole, huśtawki i leżaki', 'Szybka wysyłka do 48 godzin', 'Raty 0% na zakupy powyżej 3000 zł'],
-      headline: 'Letnia wyprzedaż – cień i relaks na tarasie',
-      lead: 'Parasole ogrodowe, huśtawki i leżaki w niższych cenach na najgorętsze dni.',
+      bar: ['LETNIE OKAZJE – parasole, huśtawki i zestawy wypoczynkowe', 'Szybka wysyłka do 48 godzin', 'Raty 0% na zakupy powyżej 3000 zł'],
+      headline: 'Letnie okazje – cień i relaks na tarasie',
+      lead: 'Parasole ogrodowe, huśtawki, zestawy wypoczynkowe i fotele wiszące w niższych cenach.',
       featured: [
-        { label: 'Wyprzedaż parasoli ogrodowych', url: u('wyposazenie-tarasu/parasole-ogrodowe') },
-        { label: 'Huśtawki ogrodowe', url: u('wyposazenie-tarasu/hustawki-ogrodowe') },
-        { label: 'Leżaki ogrodowe', url: u('wyposazenie-tarasu/akcesoria-ogrodowe-tarasowe/lezaki-ogrodowe') }
+        sale('Wyprzedaż parasoli ogrodowych', 'wyprzedaz', true),
+        promo('Zestawy wypoczynkowe tarasowe', 'zestawy-wypoczynkowe-tarasowe'),
+        promo('Huśtawki ogrodowe', 'hustawki-ogrodowe'),
+        promo('Fotele wiszące', 'fotele-wiszace')
       ]
     },
     jesien: {
-      name: 'Wyprzedaż jesienna',
-      label: 'Wyprzedaż jesienna',
-      icon: '🍂',
+      name: 'Wietrzenie magazynu',
+      label: 'Wietrzenie magazynu',
+      icon: '−%',
       badge: 'Posezonowa',
-      period: 'wrzesień – listopad (do Black Week)',
+      period: 'wrzesień – październik',
       theme: 'amber',
-      bar: ['OGRZEWACZE GAZOWE – jesienne promocje na cały asortyment!', 'Posezonowa wyprzedaż mebli ogrodowych', 'Pokrowce na meble – przygotuj taras na zimę'],
-      headline: 'Jesienna wyprzedaż – ogrzewacze i meble posezonowe',
-      lead: 'Przedłuż sezon na tarasie: ogrzewacze tarasowe i posezonowe ceny mebli ogrodowych.',
+      bar: ['WIETRZENIE MAGAZYNU – posezonowe ceny mebli ogrodowych', 'Pokrowce na meble – przygotuj taras na zimę', 'Ogrzewacze tarasowe – przedłuż sezon'],
+      headline: 'Wietrzenie magazynu – meble posezonowe',
+      lead: 'Posezonowe ceny mebli ogrodowych, foteli wiszących i parasoli. Pokrowce na zimę.',
       featured: [
-        { label: 'Wyprzedaż ogrzewaczy tarasowych', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe') },
-        { label: 'Wyprzedaż mebli ogrodowych', url: u('wyprzedaz/wyprzedaz-mebli-ogrodowych') },
-        { label: 'Pokrowce na meble', url: u('wyposazenie-tarasu/akcesoria-ogrodowe-tarasowe/pokrowce-na-meble') }
+        sale('Wyprzedaż mebli ogrodowych', 'wyprzedaz/wyprzedaz-mebli-ogrodowych'),
+        sale('Wyprzedaż foteli wiszących', 'wyprzedaz/wyprzedaz-foteli-ogrodowych'),
+        sale('Wyprzedaż parasoli ogrodowych', 'wyprzedaz', true),
+        promo('Pokrowce na meble', 'pokrowce-na-meble')
       ]
     },
     'black-week': {
@@ -94,15 +134,16 @@
       label: 'Black Week',
       icon: '★',
       badge: 'do -50%',
-      period: 'tydzień Black Friday (pon. – Cyber Monday)',
+      period: 'od połowy listopada + tydzień Black Week (pon. – Cyber Monday)',
       theme: 'bw',
-      bar: ['BLACK WEEK – rabaty do -50% przez cały tydzień', 'Ogrzewacze tarasowe w cenach Black Week', 'Raty 0% na zakupy powyżej 3000 zł'],
+      bar: ['BLACK WEEK – rabaty do -50%', 'Ogrzewacze tarasowe w cenach Black Week', 'Raty 0% na zakupy powyżej 3000 zł'],
       headline: 'Black Week w Rattanowni',
-      lead: 'Cały tydzień rabatów na meble ogrodowe, fotele wiszące i ogrzewacze tarasowe.',
+      lead: 'Rabaty na ogrzewacze tarasowe, fotele wiszące i meble ogrodowe.',
       featured: [
-        { label: 'Ogrzewacze tarasowe', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe') },
-        { label: 'Fotele wiszące', url: u('fotele-ogrodowe/fotele-wiszace') },
-        { label: 'Wyprzedaż mebli ogrodowych', url: u('wyprzedaz/wyprzedaz-mebli-ogrodowych') }
+        promo('Ogrzewacze tarasowe', 'ogrzewacze-tarasowe'),
+        promo('Fotele wiszące', 'fotele-wiszace'),
+        sale('Wyprzedaż mebli ogrodowych', 'wyprzedaz/wyprzedaz-mebli-ogrodowych'),
+        sale('Wyprzedaż foteli ogrodowych', 'wyprzedaz/wyprzedaz-foteli-ogrodowych')
       ]
     },
     'black-friday': {
@@ -112,33 +153,83 @@
       badge: 'Tylko dziś',
       period: 'piątek po Święcie Dziękczynienia (w 2027: 26.11)',
       theme: 'black',
-      bar: ['BLACK FRIDAY – tylko dziś najniższe ceny roku', 'Ogrzewacze tarasowe -30%', 'Raty 0% na zakupy powyżej 3000 zł'],
+      bar: ['BLACK FRIDAY – tylko dziś najniższe ceny roku', 'Ogrzewacze tarasowe w cenach Black Friday', 'Raty 0% na zakupy powyżej 3000 zł'],
       headline: 'Black Friday – tylko dziś',
-      lead: 'Najniższe ceny roku na wybrane meble ogrodowe, fotele wiszące i ogrzewacze.',
+      lead: 'Najniższe ceny roku na ogrzewacze tarasowe, fotele wiszące i meble ogrodowe.',
       featured: [
-        { label: 'Ogrzewacze tarasowe', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe') },
-        { label: 'Fotele wiszące', url: u('fotele-ogrodowe/fotele-wiszace') },
-        { label: 'Narożniki ogrodowe', url: u('narozniki-ogrodowe') }
+        promo('Ogrzewacze tarasowe', 'ogrzewacze-tarasowe'),
+        promo('Fotele wiszące', 'fotele-wiszace'),
+        sale('Wyprzedaż mebli ogrodowych', 'wyprzedaz/wyprzedaz-mebli-ogrodowych'),
+        sale('Wyprzedaż foteli ogrodowych', 'wyprzedaz/wyprzedaz-foteli-ogrodowych')
+      ]
+    },
+    karty: {
+      name: 'Karty podarunkowe',
+      label: 'Karty podarunkowe',
+      icon: '🎁',
+      badge: 'Na prezent',
+      period: 'grudzień (opcjonalnie)',
+      theme: 'gift',
+      optional: true,
+      bar: ['KARTY PODARUNKOWE – prezent dla miłośnika ogrodu', 'Raty 0% na zakupy powyżej 3000 zł', 'Ogrzewacze tarasowe – zimowe ceny'],
+      headline: 'Karta podarunkowa Rattanowni',
+      lead: 'Prezent, z którego ucieszy się każdy miłośnik tarasu i ogrodu.',
+      featured: [
+        cat('Karty podarunkowe', 'karty-podarunkowe', { pending: true, note: 'Do ustalenia, czy będzie to osobna podkategoria z opisem SEO.' }),
+        promo('Ogrzewacze tarasowe', 'ogrzewacze-tarasowe'),
+        cat('Outlet do -60%', 'outlet')
       ]
     }
   };
 
-  // Automatyczny wybór sezonu wg daty
-  window.seasonForDate = function (d) {
-    var y = d.getFullYear();
-    // Black Friday = 4. piątek listopada
+  // Harmonogram domyślny (edytowalny w panelu CMS). Daty w formacie DD.MM.
+  // Black Week: od podanej daty do Cyber Monday (liczone automatycznie).
+  // Black Friday: piątek po Święcie Dziękczynienia (liczone automatycznie).
+  // Dni bez akcji w harmonogramie dostają zakładkę „Promocje”.
+  window.SCHEDULE_DEFAULT = [
+    { key: 'standard', on: true, from: '01.01', to: '28.02' },
+    { key: 'wiosna', on: true, from: '01.03', to: '15.04' },
+    { key: 'majowka', on: true, from: '16.04', to: '31.05' },
+    { key: 'lato', on: true, from: '01.06', to: '31.08' },
+    { key: 'jesien', on: true, from: '01.09', to: '31.10' },
+    { key: 'black-week', on: true, from: '15.11', to: 'auto' },
+    { key: 'black-friday', on: true, from: 'auto', to: 'auto' },
+    { key: 'karty', on: false, from: '01.12', to: '31.12' }
+  ];
+
+  // Black Friday = piątek po Święcie Dziękczynienia (4. czwartek listopada)
+  window.blackFriday = function (y) {
     var nov1 = new Date(y, 10, 1);
-    var firstFri = 1 + ((5 - nov1.getDay() + 7) % 7);
-    var bf = new Date(y, 10, firstFri + 21);
-    var bwStart = new Date(y, 10, bf.getDate() - 4); // poniedziałek
-    var bwEnd = new Date(y, 10, bf.getDate() + 3);   // Cyber Monday
+    var firstThu = 1 + ((4 - nov1.getDay() + 7) % 7);
+    return new Date(y, 10, firstThu + 21 + 1);
+  };
+
+  function md(s) { var p = String(s || '').split('.'); return Number(p[1]) * 100 + Number(p[0]); }
+
+  // Automatyczny wybór akcji wg daty i harmonogramu
+  window.seasonForDate = function (d, schedule) {
+    schedule = schedule || window.SCHEDULE_DEFAULT;
+    var y = d.getFullYear();
     var day = new Date(y, d.getMonth(), d.getDate());
-    if (day.getTime() === bf.getTime()) return 'black-friday';
-    if (day >= bwStart && day <= bwEnd) return 'black-week';
-    var m = d.getMonth();
-    if (m >= 2 && m <= 4) return 'wiosna';
-    if (m >= 5 && m <= 7) return 'lato';
-    if (m >= 8 && day < bwStart) return 'jesien';
+    var bf = window.blackFriday(y);
+    var cyber = new Date(y, 10, bf.getDate() + 3);
+    var row = function (k) { return schedule.filter(function (r) { return r.key === k; })[0]; };
+    var r = row('black-friday');
+    if (r && r.on && day.getTime() === bf.getTime()) return 'black-friday';
+    r = row('black-week');
+    if (r && r.on) {
+      var f = md(r.from);
+      var start = new Date(y, Math.floor(f / 100) - 1, f % 100);
+      if (day >= start && day <= cyber) return 'black-week';
+    }
+    var today = (d.getMonth() + 1) * 100 + d.getDate();
+    for (var i = 0; i < schedule.length; i++) {
+      var s = schedule[i];
+      if (!s.on || s.key === 'black-week' || s.key === 'black-friday') continue;
+      var a = md(s.from), b = md(s.to);
+      if (!a || !b) continue;
+      if (a <= b ? (today >= a && today <= b) : (today >= a || today <= b)) return s.key;
+    }
     return 'standard';
   };
 
@@ -320,13 +411,13 @@
   var TOP1 = { label: 'Stoły i krzesła ogrodowe – komplety', url: u('zestawy-mebli-ogrodowych/stoly-i-krzesla-ogrodowe'), tag: 'new', note: 'Strona TOP 1 (185 tys. wyświetleń w GSC) – URL bez zmian, linkowana z bloków Stoły i Krzesła.' };
 
   var BALKON = {
-    id: 'balkonowe', label: 'Meble balkonowe', url: u('meble-balkonowe'), pending: true, tag: 'new',
-    note: 'Nowa kategoria główna /meble-balkonowe/ – zakładana od razu jako główna, żeby później nie robić 301.',
+    id: 'balkonowe', label: 'Meble balkonowe', url: u('meble-balkonowe'), pending: true, tag: 'main',
+    note: 'Nowa kategoria główna /meble-balkonowe/ w drzewie sklepu (wizualnie w drugim rzędzie menu) – zakładana od razu jako główna, żeby później nie robić 301.',
     items: [
       { label: 'Zestawy balkonowe', url: u('meble-balkonowe'), pending: true, tag: 'new', note: 'Podkategoria albo sekcja – do decyzji (nowy URL czy sekcja istniejącej strony).' },
-      { label: 'Stoliki balkonowe', url: u('stoly-ogrodowe/stoliki-balkonowe'), tag: 'moved', note: 'Istniejąca kategoria – URL bez zmian, dodatkowy link.' },
-      { label: 'Narożnik na balkon', url: u('narozniki-ogrodowe/naroznik-na-balkon-na-taras'), tag: 'moved', note: 'Istniejąca kategoria – URL bez zmian, dodatkowy link.' }
-    ]
+      { label: 'Narożnik na balkon', url: u('narozniki-ogrodowe/naroznik-na-balkon-na-taras'), tag: 'moved', corner: 'A', note: 'Istniejąca kategoria – URL bez zmian, dodatkowy link. W wariancie B przenosimy do Narożników ogrodowych.' }
+    ],
+    hint: 'Stoliki na balkon → Stoły i krzesła ogrodowe → Stoliki i krzesła balkonowe.'
   };
   window.BALKON_TOP = BALKON;
 
@@ -338,10 +429,11 @@
   };
 
   // Ogrzewacze tarasowe wyciągane do 1. poziomu w martwym okresie (np. Black Friday)
-  window.HEATERS_SEASONS = ['jesien', 'black-week', 'black-friday', 'standard'];
+  // Domyślnie (tryb automatyczny): jesień, Black Week, Black Friday i zima – edytowalne w panelu CMS
+  window.HEATERS_SEASONS = ['standard', 'jesien', 'black-week', 'black-friday', 'karty'];
   window.HEATERS_TOP = {
     id: 'ogrzewacze', label: 'Ogrzewacze tarasowe', badge: 'hit !', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe'), tag: 'season',
-    note: 'Wariant: w martwym okresie dla mebli (jesień, Black Week / Black Friday, zima) ogrzewacze trafiają do głównej nawigacji. Ten sam URL co w Wyposażeniu tarasowym, link jest tylko zdublowany.',
+    note: 'Wariant: w martwym okresie dla mebli (jesień, Black Week / Black Friday, zima) ogrzewacze trafiają do głównej nawigacji. Ten sam URL co w Wyposażeniu tarasu, link jest tylko zdublowany. Kalendarz widoczności i ręczne sterowanie – w panelu CMS.',
     columns: [
       { title: 'Ogrzewacze tarasowe', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe'), items: [
         { label: 'Ogrzewacze gazowe', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/ogrzewacze-gazowe') },
@@ -350,11 +442,30 @@
         { label: 'Ogrzewacze na pellet', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/ogrzewacze-na-pellet') }
       ] },
       { title: 'Akcesoria', url: null, items: [
-        { label: 'Pokrowce na ogrzewacze', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/pokrowce-na-ogrzewacze') },
-        { label: 'Wyprzedaż ogrzewaczy tarasowych', url: u('wyprzedaz'), pending: true, tag: 'new', note: 'Link do istniejącej listy produktów – adres do ustalenia w CMS.' }
-      ] }
+        { label: 'Pokrowce na ogrzewacze', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/pokrowce-na-ogrzewacze') }
+      ], then: { title: 'Okazje %', url: null, items: [
+        { label: 'Wyprzedaż ogrzewaczy tarasowych', url: u('wyprzedaz'), pending: true, tag: 'new', note: 'Podkategoria Wyprzedaży (produkty oznaczone w CMS jako wyprzedaż) – adres do ustalenia.' }
+      ] } }
     ],
     tile: { title: 'Parasole grzewcze', text: 'Przedłuż sezon na tarasie – ciepło nawet w listopadzie.', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/parasole-grzewcze'), img: 'https://rattanownia.pl/wp-content/uploads/2026/09/parasole-grzewcze-baner-parasolpiramida.png' }
+  };
+
+  // Wariant B narożników (do oceny SEO/UX): zestawy narożne i narożnik na balkon przenosimy do Narożników ogrodowych
+  window.CORNERS_B = {
+    note: 'Wariant B: zestawy narożne przeniesione z Zestawów mebli ogrodowych do Narożników ogrodowych. „Narożnik na balkon” znika z Mebli balkonowych i trafia tutaj.',
+    columns: [
+      { title: 'Narożne zestawy ogrodowe', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe'), tag: 'moved', note: 'Wariant B: przeniesione z Zestawów mebli ogrodowych. URL bez zmian do decyzji o 301.', items: [
+        { label: 'Zestaw narożny z fotelami', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe/zestaw-narozny-z-fotelami') },
+        { label: 'Zestaw narożny średni (5–6 os.)', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe/zestaw-narozny-6-osobowy') },
+        { label: 'Zestaw narożny duży (7+ os.)', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe/zestaw-narozny-duzy-7-os') }
+      ] },
+      { title: 'Narożnik na taras', url: u('narozniki-ogrodowe/naroznik-na-balkon-na-taras'), tag: 'label', note: 'Wariant B: etykieta „Narożnik na taras”, URL kategorii bez zmian.', items: [
+        { label: 'Narożnik ze stolikiem kawowym', url: u('narozniki-ogrodowe/naroznik-ogrodowy-ze-stolem/naroznik-ze-stolikiem-kawowym'), tag: 'moved', note: 'Przeniesiony jako podkategoria Narożnika na taras. Stary URL podkategorii → nowy URL (301). Szerszy wybór modeli.' },
+        { label: 'Narożnik na balkon', url: u('narozniki-ogrodowe/naroznik-na-balkon-na-taras/naroznik-na-balkon'), pending: true, tag: 'new', note: 'Nowa podkategoria – tylko najmniejsze modele, także ze stolikiem kawowym. Pojawia się tu, bo znika z Mebli balkonowych.' }
+      ] }
+    ],
+    removedZestawy: { label: 'Narożne zestawy ogrodowe (kolumna)', note: 'Wariant B: przeniesione do Narożników ogrodowych.' },
+    removedBalkon: { label: 'Narożnik na balkon (w Meblach balkonowych)', note: 'Wariant B: przeniesiony do Narożników ogrodowych.' }
   };
 
   window.MENU_2027 = [
@@ -398,16 +509,16 @@
           { label: 'Zestaw wypoczynkowy z regulowanym stołem', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-z-regulacja-stolu'), tag: 'seo', note: 'Poprawiona literówka w etykiecie („wypoczynkowym”), URL bez zmian.' },
           { label: 'Zestaw wypoczynkowy z sofą / z fotelami', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-z-sofa-fotelami') }
         ] },
-        { title: 'Zestawy kawowe', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-kawowy'), tag: 'moved', note: 'Osobna kolumna. Ten sam URL, fraza „zestawy kawowe ogrodowe” w H1 i meta title.', items: [
-          { label: 'Zestaw kawowy 2-osobowy', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-kawowy'), pending: true, tag: 'new', note: 'Skrót jako filtr na stronie zestawów kawowych, nie nowa kategoria.' },
-          { label: 'Zestaw kawowy 4-osobowy', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-kawowy'), pending: true, tag: 'new', note: 'Skrót jako filtr na stronie zestawów kawowych, nie nowa kategoria.' }
+        { title: 'Zestawy kawowe ogrodowe', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-kawowy'), tag: 'label', note: 'Osobna kolumna, etykieta „Zestawy kawowe ogrodowe” (korekta klienta). Ten sam URL, fraza w H1 i meta title.', items: [
+          { label: 'Zestaw kawowy 2-osobowy', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-kawowy/zestaw-kawowy-2-osobowy'), pending: true, tag: 'new', note: 'Osobna podkategoria z własnym opisem SEO (korekta klienta).' },
+          { label: 'Zestaw kawowy 4-osobowy', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-kawowy/zestaw-kawowy-4-osobowy'), pending: true, tag: 'new', note: 'Osobna podkategoria z własnym opisem SEO (korekta klienta).' }
         ] },
-        { title: 'Narożne zestawy ogrodowe', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe'), items: [
+        { title: 'Narożne zestawy ogrodowe', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe'), corner: 'A', note: 'Wariant A: zestawy narożne zostają w Zestawach mebli ogrodowych.', items: [
           { label: 'Zestaw narożny z fotelami', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe/zestaw-narozny-z-fotelami') },
           { label: 'Zestaw narożny średni (5–6 os.)', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe/zestaw-narozny-6-osobowy') },
           { label: 'Zestaw narożny duży (7+ os.)', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe/zestaw-narozny-duzy-7-os') }
         ] },
-        { title: 'Meble balkonowe', url: u('meble-balkonowe'), pending: true, tag: 'new', note: 'Schowane w Zestawach mebli ogrodowych, z osobnym adresem /meble-balkonowe/ (ustalenie ze spotkania 11.12).', items: BALKON.items },
+        { title: 'Meble balkonowe', url: u('meble-balkonowe'), pending: true, tag: 'main', note: 'Schowane w Zestawach mebli ogrodowych, ale w drzewie sklepu oznaczone jako kategoria główna z adresem /meble-balkonowe/ (ustalenie ze spotkania 11.12).', items: BALKON.items, hint: BALKON.hint },
         { title: 'Zestawy wg materiału', url: u('zestawy-mebli-ogrodowych/zestawy-mebli-ogrodowych-wg-materialu'), items: [
           { label: 'Zestawy technorattanowe', url: u('zestawy-mebli-ogrodowych/zestawy-mebli-ogrodowych-wg-materialu/zestawy-technorattanowe') },
           { label: 'Zestawy aluminiowe', url: u('zestawy-mebli-ogrodowych/zestawy-mebli-ogrodowych-wg-materialu/zestawy-aluminiowe') },
@@ -442,7 +553,7 @@
           { label: 'Narożniki aluminiowe', url: u('narozniki-ogrodowe/narozniki-ogrodowe-wg-materialu/narozniki-aluminiowe') },
           { label: 'Narożniki stalowe', url: u('narozniki-ogrodowe/narozniki-ogrodowe-wg-materialu/narozniki-stalowe') }
         ] },
-        { title: 'Narożnik na balkon / na taras', url: u('narozniki-ogrodowe/naroznik-na-balkon-na-taras'), items: [] }
+        { title: 'Narożnik na balkon / na taras', url: u('narozniki-ogrodowe/naroznik-na-balkon-na-taras'), corner: 'A', tag: 'decide', note: 'Wariant A: ten sam URL co „Narożnik na balkon” w Meblach balkonowych – skrót zostaje także tutaj.', items: [] }
       ],
       removed: [
         { label: 'Zestaw narożny z wysokim stołem', note: 'Scalony z „Narożnik z wysokim stołem”. Zmiana URL dopiero po weryfikacji mocy SEO.' },
@@ -484,7 +595,10 @@
           { label: 'Krzesła ogrodowe składane', url: u('krzesla-i-fotele-ogrodowe/krzesla-ogrodowe-skladane') },
           { label: 'Krzesła technorattanowe', url: u('krzesla-i-fotele-ogrodowe/krzesla-technorattanowe') }
         ] },
-        { title: 'Stoliki i krzesła balkonowe', url: u('stoly-ogrodowe/stoliki-balkonowe'), tag: 'new', note: 'Drugi link do mebli balkonowych. Dziś prowadzi do Stolików balkonowych, docelowo do /meble-balkonowe/.', items: [] }
+        { title: 'Stoliki i krzesła balkonowe', url: null, tag: 'new', note: 'Nowy blok (korekta klienta): małe stoliki i pojedyncze krzesła oddzielone od dużych stołów jadalnianych.', items: [
+          { label: 'Stoliki na balkon', url: u('stoly-ogrodowe/stoliki-balkonowe'), tag: 'moved', note: 'Zachowujemy dotychczasowy URL kategorii „Stoliki balkonowe” (ma wartość SEO), zmienia się tylko etykieta w menu.' },
+          { label: 'Krzesła na balkon', url: u('krzesla-i-fotele-ogrodowe/krzesla-na-balkon'), pending: true, tag: 'new', note: 'Nowa podkategoria – adres do ustalenia.' }
+        ] }
       ],
       tile: { title: 'Stoły i krzesła – komplety', text: 'Dobierz stół i krzesła w jednym zestawie.', url: TOP1.url, img: 'https://rattanownia.pl/wp-content/uploads/2026/07/3499-6.png' },
       removed: [
@@ -493,25 +607,25 @@
       ]
     },
     {
-      id: 'wyposazenie', label: 'Wyposażenie tarasowe', url: u('wyposazenie-tarasu'),
+      id: 'wyposazenie', label: 'Wyposażenie tarasu', url: u('wyposazenie-tarasu'), tag: 'label',
+      note: 'Krótsza etykieta „Wyposażenie tarasu” (zgodna z adresem /wyposazenie-tarasu/) oszczędza miejsce w głównym wierszu. Odmiana „wyposażenie tarasowe” trafia do H1, nagłówków i opisu kategorii.',
       columns: [
-        { title: 'Ogrzewacze tarasowe', badge: 'hit !', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe'), note: 'Etykieta zgodna z frazą i H1. Kolejność: gazowe i parasole grzewcze najpierw, pellet na końcu.', items: [
-          { label: 'Ogrzewacze gazowe', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/ogrzewacze-gazowe') },
-          { label: 'Parasole grzewcze', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/parasole-grzewcze') },
-          { label: 'Paleniska i stoły gazowe', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/paleniska-i-stoly-gazowe') },
-          { label: 'Ogrzewacze na pellet', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/ogrzewacze-na-pellet') }
-        ] },
-        { title: 'Huśtawki', url: u('wyposazenie-tarasu/hustawki-ogrodowe'), tag: 'short', note: 'Krótsza etykieta, fraza „huśtawki ogrodowe” zostaje w H1 i meta title.', items: [
-          { label: 'Klasyczne', url: u('wyposazenie-tarasu/hustawki-ogrodowe/hustawki-ogrodowe-klasyczne'), tag: 'short' },
-          { label: 'Z funkcją leżanki', url: u('wyposazenie-tarasu/hustawki-ogrodowe/hustawki-ogrodowe-z-funkcja-lezanki'), tag: 'short' },
-          { label: 'Bujaki ogrodowe', url: u('wyposazenie-tarasu/hustawki-ogrodowe/bujaki-ogrodowe') }
-        ] },
-        { title: 'Leżaki ogrodowe', url: u('wyposazenie-tarasu/akcesoria-ogrodowe-tarasowe/lezaki-ogrodowe'), tag: 'moved', note: 'Osobna pozycja (wcześniej w Akcesoriach i dodatkach). URL bez zmian.', items: [] },
+        { title: 'Huśtawki ogrodowe', url: u('wyposazenie-tarasu/hustawki-ogrodowe'), note: 'Etykieta bez zmian (korekta klienta) – pełna fraza także na drugim poziomie.', items: [
+          { label: 'Huśtawki klasyczne', url: u('wyposazenie-tarasu/hustawki-ogrodowe/hustawki-ogrodowe-klasyczne'), tag: 'label' },
+          { label: 'Huśtawki z funkcją leżanki', url: u('wyposazenie-tarasu/hustawki-ogrodowe/hustawki-ogrodowe-z-funkcja-lezanki'), tag: 'label' },
+          { label: 'Huśtawki – bujaki ogrodowe', url: u('wyposazenie-tarasu/hustawki-ogrodowe/bujaki-ogrodowe'), tag: 'label' }
+        ], then: { title: 'Leżaki ogrodowe', url: u('wyposazenie-tarasu/akcesoria-ogrodowe-tarasowe/lezaki-ogrodowe'), tag: 'moved', note: 'Osobna pozycja (wcześniej w Akcesoriach i dodatkach). URL bez zmian.', items: [] } },
         { title: 'Parasole ogrodowe', url: u('wyposazenie-tarasu/parasole-ogrodowe'), items: [
           { label: 'Z regulacją / na wysięgniku', url: u('wyposazenie-tarasu/parasole-ogrodowe/parasole-ogrodowe-z-regulacja'), tag: 'short' },
           { label: 'Z centralną nogą', url: u('wyposazenie-tarasu/parasole-ogrodowe'), pending: true, tag: 'new', note: 'Nowa podkategoria – adres do ustalenia.' },
           { label: 'Parasole LED', url: u('wyposazenie-tarasu/parasole-ogrodowe/parasole-ogrodowe-led') },
           { label: 'Podstawy do parasoli', url: u('wyposazenie-tarasu/parasole-ogrodowe/podstawy-do-parasoli-ogrodowych') }
+        ] },
+        { title: 'Ogrzewacze tarasowe', badge: 'hit !', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe'), tag: 'main', note: 'Wizualnie w trzeciej kolumnie (korekta klienta), ale w drzewie sklepu oznaczone jako kategoria główna – analogicznie do Mebli balkonowych. URL bez zmian.', items: [
+          { label: 'Ogrzewacze gazowe', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/ogrzewacze-gazowe') },
+          { label: 'Parasole grzewcze', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/parasole-grzewcze') },
+          { label: 'Paleniska i stoły gazowe', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/paleniska-i-stoly-gazowe') },
+          { label: 'Ogrzewacze na pellet', url: u('wyposazenie-tarasu/ogrzewacze-tarasowe/ogrzewacze-na-pellet') }
         ] },
         { title: 'Grille', url: u('wyposazenie-tarasu/grille-i-paleniska'), tag: 'short', note: 'Krótsza etykieta (było „Grille i paleniska”). URL bez zmian.', items: [
           { label: 'Grille gazowe', url: u('wyposazenie-tarasu/grille-i-paleniska/grille-gazowe') },
@@ -561,6 +675,8 @@
     seo: { label: 'Poprawka SEO', cls: 'tag-seo' },
     decide: { label: 'Do decyzji', cls: 'tag-decide' },
     season: { label: 'Sezonowa', cls: 'tag-season' },
+    main: { label: 'Kategoria główna', cls: 'tag-main' },
+    label: { label: 'Zmiana etykiety', cls: 'tag-label' },
     merged: { label: 'Scalone', cls: 'tag-merged' }
   };
 })();

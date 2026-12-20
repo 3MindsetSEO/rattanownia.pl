@@ -19,6 +19,17 @@ Istniejące strony otwierają się na rattanownia.pl w nowej karcie. Pozycje, kt
 
 Widok można udostępnić linkiem z parametrami, np. `?sezon=black-friday`, `?sezon=wiosna`, `?menu=obecne`, `?promocje=0`, `?ogrzewacze=on`, `?oznaczenia=0`.
 
+## Korekty po uwagach klienta (16.12.2026)
+
+- Nowy kalendarz akcji: Promocje (sty–lut), Wiosenne promocje % (mar – poł. kwi), Majówka (poł. kwi – maj), Letnie okazje % (cze–sie), Wietrzenie magazynu (wrz–paź), Black Week (od poł. listopada do Cyber Monday), Black Friday (piątek po Święcie Dziękczynienia) i opcjonalnie Karty podarunkowe (grudzień).
+- **Panel CMS** (przycisk w pasku ustawień) – symulacja zarządzania: suwak pokaż/ukryj zakładkę akcji, ręczne lub automatyczne sterowanie akcją, edytowalny harmonogram, symulacja daty, kalendarz Ogrzewaczy w menu głównym, edycja wyróżnionych podkategorii i banerów dodatkowych. Ustawienia zapisują się w localStorage przeglądarki.
+- Wyróżnione linki „obniżone ceny” = automatyczne listy produktów z ceną promocyjną (osobno od podkategorii Wyprzedaż).
+- Jasny pasek informacyjny pod topbarem akcji, baner dodatkowy w wolnych miejscach rozwinięć.
+- Struktura wg PDF klienta: karta Ogrzewaczy (Akcesoria + Okazje %), Wyposażenie tarasu (Huśtawki + Leżaki, ogrzewacze w 3. kolumnie jako kategoria główna), Stoliki i krzesła balkonowe, Zestawy kawowe ogrodowe z podkategoriami 2- i 4-osobowymi.
+- **Narożniki – do decyzji:** przełącznik wariantu A/B (`?narozniki=b`).
+
+Nowe parametry adresu: `?narozniki=b`, `?data=2027-11-26` (symulacja daty), `?sezon=majowka`, `?sezon=karty`.
+
 ## Pliki
 
 - `index.html` – strona

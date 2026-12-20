@@ -26,10 +26,10 @@
         <button type="button" data-menu="current">Obecne</button>
       </div>
       <label class="ctl">
-        <span>Akcja (zakładka Promocje)</span>
+        <span>Akcja</span>
         <select id="seasonSelect"></select>
       </label>
-      <label class="switch" id="promoWrap"><input type="checkbox" id="promoToggle" checked><span class="switch__ui"></span><span>Zakładka Promocje</span></label>
+      <label class="switch" id="promoWrap"><input type="checkbox" id="promoToggle" checked><span class="switch__ui"></span><span>Zakładka akcji</span></label>
       <label class="ctl">
         <span>Ogrzewacze w menu</span>
         <select id="heatersSelect">
@@ -38,7 +38,15 @@
           <option value="off">Nigdy</option>
         </select>
       </label>
+      <label class="ctl">
+        <span>Narożniki</span>
+        <select id="cornersSelect">
+          <option value="A">Wariant A – zestawy narożne w Zestawach</option>
+          <option value="B">Wariant B – wszystko w Narożnikach</option>
+        </select>
+      </label>
       <label class="switch"><input type="checkbox" id="tagsToggle" checked><span class="switch__ui"></span><span>Oznaczenia zmian</span></label>
+      <button type="button" class="btn-ghost btn-ghost--cms" id="cmsBtn">Panel CMS</button>
       <button type="button" class="btn-ghost" id="changesBtn">Lista zmian</button>
     </div>
     <button type="button" class="demo-bar__toggle" id="demoToggle" aria-expanded="true" aria-controls="demoControls">Ustawienia</button>
@@ -203,6 +211,16 @@
     <button type="button" class="mnav__close" id="changesClose" aria-label="Zamknij">×</button>
   </div>
   <div class="drawer__body" id="changesBody"></div>
+</aside>
+
+<!-- Panel: symulacja CMS -->
+<div class="drawer-overlay" id="cmsOverlay" hidden></div>
+<aside class="drawer drawer--cms" id="cmsDrawer" aria-label="Panel CMS – zarządzanie menu" aria-hidden="true">
+  <div class="drawer__head">
+    <strong>Panel CMS – zarządzanie menu</strong>
+    <button type="button" class="mnav__close" id="cmsClose" aria-label="Zamknij">×</button>
+  </div>
+  <div class="drawer__body" id="cmsBody"></div>
 </aside>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
