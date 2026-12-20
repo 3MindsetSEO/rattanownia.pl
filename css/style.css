@@ -535,3 +535,5 @@ body:not(.tags-on) .mega-tile__ad { display: none; }
   .demo-bar__controls { min-width: 0; max-width: 100%; }
   .ctl, .ctl select { min-width: 0; width: 100%; }
 }
+
+.demo-bar__ver { font-weight: 600; color: #f4d77a; }
