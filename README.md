@@ -6,7 +6,7 @@ Czysty HTML, CSS i JavaScript, bez bibliotek i bez kroku budowania.
 
 ## Co można sprawdzić
 
-Wersja: **v2 · 20.12.2026** (v1 · 14.12.2026 – pierwsza wersja dla klienta). Numer i datę zmienia się w `index.html` (`demo-bar__ver`).
+Wersja: **v3 · 30.12.2026** (v2 · 20.12.2026, v1 · 14.12.2026 – pierwsza wersja dla klienta). Numer i datę zmienia się w `index.html` (`demo-bar__ver`).
 
 Stan po spotkaniu 11.12.2026:
 

@@ -29,6 +29,7 @@
       heaterSeasons: HEATERS_SEASONS.slice(),
       featured: featured,
       banners: true,
+      catBanners: {},
       banner: { on: false, title: 'Raty 0% na cały asortyment', text: 'Na zakupy od 3000 zł – decyzja w 15 minut.', url: 'https://rattanownia.pl/platnosci-ratalne/', img: 'https://rattanownia.pl/wp-content/uploads/2026/07/3499-6.png' }
     };
   }
@@ -37,7 +38,7 @@
     try {
       var saved = JSON.parse(localStorage.getItem(CMS_KEY) || 'null');
       if (saved && saved.v === 2) {
-        ['schedule', 'heaterSeasons', 'banners', 'banner'].forEach(function (k) { if (saved[k] !== undefined) d[k] = saved[k]; });
+        ['schedule', 'heaterSeasons', 'banners', 'banner', 'catBanners'].forEach(function (k) { if (saved[k] !== undefined) d[k] = saved[k]; });
         Object.keys(saved.featured || {}).forEach(function (k) { if (d.featured[k]) d.featured[k] = saved.featured[k]; });
       }
     } catch (e) { /* brak dostępu do localStorage – zostają ustawienia domyślne */ }
@@ -120,9 +121,16 @@
   function applyCornersB(copy) {
     var notA = function (o) { return o.corner !== 'A'; };
     if (copy.id === 'zestawy') {
-      copy.columns = copy.columns.filter(notA).map(function (c) {
-        return c.title === 'Meble balkonowe' ? Object.assign({}, c, { items: c.items.filter(notA) }) : c;
+      // Meble balkonowe pod Zestawami kawowymi (układ z grafiki klienta 22.12), kafelek do Narożników
+      var balkon = null;
+      var cols = copy.columns.filter(notA).filter(function (c) {
+        if (c.title === 'Meble balkonowe') { balkon = Object.assign({}, c, { items: c.items.filter(notA) }); return false; }
+        return true;
       });
+      copy.columns = cols.map(function (c) {
+        return c.title === 'Zestawy kawowe ogrodowe' && balkon ? Object.assign({}, c, { then: balkon }) : c;
+      });
+      copy.tile = CORNERS_B.zestawyTile;
       copy.removed = (copy.removed || []).concat([CORNERS_B.removedZestawy, CORNERS_B.removedBalkon]);
     }
     if (copy.id === 'narozniki') {
@@ -256,12 +264,14 @@
     }
     return actionBanner();
   }
+  // Osobne włączanie banera kategorii i banera akcji dla każdej zakładki (panel CMS)
+  function catBan(id) { return Object.assign({ tile: true, action: true }, cms.catBanners[id] || {}); }
   function tilesOf(it, cols) {
-    var out = [];
+    var out = [], cb = catBan(it.id);
     if (it.season || (it.id === 'wyprzedaz' && state.menu === 'current')) out.push(seasonTileHtml(it));
-    else if (it.tile && state.menu === '2027') out.push(imgTileHtml(it.tile));
-    // Dodatkowy baner tylko w rekomendowanym menu, gdy jest wolne miejsce (do 4 kolumn)
-    if (state.menu === '2027' && cms.banners && !it.season && cols + out.length <= 4) out.push(extraBanner());
+    else if (it.tile && state.menu === '2027' && cb.tile) out.push(imgTileHtml(it.tile));
+    // Baner akcji tylko w rekomendowanym menu i tylko tam, gdzie jest wolne miejsce (do 4 kolumn)
+    if (state.menu === '2027' && cms.banners && cb.action && !it.season && cols <= 4 && out.length < 2) out.push(extraBanner());
     return out;
   }
 
@@ -294,7 +304,7 @@
     var cols = columns.length;
     var tiles = tilesOf(it, cols);
     megaHost.innerHTML = '<div class="mega container" role="region" aria-label="' + esc(it.label) + '">' + note +
-      '<div class="mega-grid cols-' + Math.min(cols, 7) + (tiles.length ? ' has-tile tiles-' + tiles.length : '') + '">' +
+      '<div class="mega-grid cols-' + Math.min(cols, 7) + (tiles.length ? ' has-tile tiles-' + tiles.length : '') + (tiles.length > 1 && cols >= 4 ? ' tiles-stack' : '') + '">' +
       '<div class="mega-cols">' + columns.map(columnHtml).join('') + '</div>' +
       (tiles.length ? '<div class="mega-tiles">' + tiles.join('') + '</div>' : '') + '</div>' +
       removedHtml(it) + USP + '</div>';
@@ -366,8 +376,9 @@
         extra = '<div class="m-season theme-' + s.theme + '"><strong>' + esc(s.headline) + '</strong>' +
           s.featured.map(function (f) { return '<a' + linkAttrs(f) + '>' + esc(f.label) + ' →</a>'; }).join('') + '</div>';
       }
-      if (it.tile && state.menu === '2027') extra = '<a class="m-tile"' + linkAttrs(it.tile) + '>' + esc(it.tile.title) + ' →' + tagHtml(it.tile.tag) + '</a>';
-      if (state.menu === '2027' && cms.banners && !it.season) {
+      var mcb = catBan(it.id);
+      if (it.tile && state.menu === '2027' && mcb.tile) extra = '<a class="m-tile"' + linkAttrs(it.tile) + '>' + esc(it.tile.title) + ' →' + tagHtml(it.tile.tag) + '</a>';
+      if (state.menu === '2027' && cms.banners && mcb.action && !it.season) {
         var sb = season();
         extra += cms.banner.on && cms.banner.title
           ? '<a class="m-tile m-tile--ad" href="' + esc(cms.banner.url) + '" target="_blank" rel="noopener">' + esc(cms.banner.title) + ' →</a>'
@@ -522,7 +533,14 @@
   /* ---------- LISTA ZMIAN ---------- */
   var drawer = $('#changesDrawer'), dOverlay = $('#changesOverlay');
   function renderChanges() {
-    var html = '<section><h3>Korekty po uwagach klienta (16.12.2026)</h3><ul class="rules">' +
+    var html = '<section><h3>Korekty po uwagach klienta (22.12.2026) – wersja v3</h3><ul class="rules">' +
+      '<li>Pasek informacyjny pod topbarem wraca do bardzo lekkiego tła w kolorystyce marki – oddziela się od białego rozwinięcia mega menu.</li>' +
+      '<li>Banery w rozwinięciu: w panelu CMS dla każdej zakładki osobno włącza się <b>baner kategorii</b> i <b>baner akcji</b>. Przy 4 kolumnach banery układają się jeden pod drugim.</li>' +
+      '<li>„Zestaw z sofą / z fotelami” przeniesiony do Zestawów kawowych ogrodowych – tylko miejsce i etykieta w menu, URL bez zmian.</li>' +
+      '<li>Wariant B narożników: Meble balkonowe pod Zestawami kawowymi, a w Zestawach kafelek „Szukasz zestawu narożnego?” prowadzący do Narożników ogrodowych.</li>' +
+      '<li>Poprawiony opis w Wyprzedaży: znika tylko link „Promocje” z rozwinięcia Wyprzedaży, bo Promocje są osobną zakładką akcji.</li>' +
+      '</ul></section>';
+    html += '<section><h3>Korekty po uwagach klienta (16.12.2026)</h3><ul class="rules">' +
       '<li>Nowy <b>kalendarz akcji</b>: Promocje, Wiosenne promocje %, Majówka, Letnie okazje %, Wietrzenie magazynu, Black Week, Black Friday i opcjonalnie Karty podarunkowe. Stałe nazwy akcji co roku – opisy SEO danej akcji wracają w kolejnych latach.</li>' +
       '<li><b>Panel CMS</b> (przycisk „Panel CMS”): suwak pokaż/ukryj zakładkę akcji, harmonogram terminów z ręcznym włączaniem/wyłączaniem, kalendarz Ogrzewaczy w menu głównym, edycja wyróżnionych podkategorii akcji i banerów dodatkowych.</li>' +
       '<li>Wyróżnione linki „obniżone ceny” prowadzą do automatycznych list produktów z obniżoną ceną w danej kategorii (nawet -1%), <b>osobno od podkategorii Wyprzedaż</b> (produkty ręcznie oznaczone jako wyprzedaż).</li>' +
@@ -643,7 +661,15 @@
 
     h += '<section><h3>Banery dodatkowe w rozwinięciu menu</h3>' +
       '<label class="cms-switch"><input type="checkbox" data-cms="banners"' + (cms.banners ? ' checked' : '') + '><span class="switch__ui"></span><span>Pokazuj baner w wolnym miejscu rozwinięcia</span></label>' +
-      '<p class="small">Automatycznie: baner aktualnej akcji. Można go podmienić na własny:</p>' +
+      '<p class="small">Dla każdej zakładki osobno: baner kategorii (stały, np. „Stoły i krzesła – komplety”) i baner akcji (zmienia się z akcją, ta sama grafika co slajd akcji na stronie głównej). Baner akcji pojawia się tylko tam, gdzie jest wolne miejsce.</p>' +
+      '<table class="cms-table"><thead><tr><th>Zakładka</th><th>Baner kategorii</th><th>Baner akcji</th></tr></thead><tbody>' +
+      getMenu().filter(function (m) { return !m.season; }).map(function (m) {
+        var cb = catBan(m.id), fits = columnsOf(m).length <= 4;
+        return '<tr><td>' + esc(m.label) + '</td>' +
+          '<td>' + (m.tile ? '<input type="checkbox" data-catban="tile" data-id="' + m.id + '"' + (cb.tile ? ' checked' : '') + ' aria-label="Baner kategorii">' : '<span class="small">brak</span>') + '</td>' +
+          '<td>' + (fits ? '<input type="checkbox" data-catban="action" data-id="' + m.id + '"' + (cb.action ? ' checked' : '') + ' aria-label="Baner akcji">' : '<span class="small">brak miejsca</span>') + '</td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<p class="small">Baner akcji można też podmienić na własny:</p>' +
       '<label class="cms-switch"><input type="checkbox" data-cms="bannerOn"' + (cms.banner.on ? ' checked' : '') + '><span class="switch__ui"></span><span>Własny baner zamiast automatycznego</span></label>' +
       '<div class="cms-grid">' +
       [['title', 'Tytuł'], ['text', 'Opis'], ['url', 'Link'], ['img', 'Adres obrazka']].map(function (f) {
@@ -668,6 +694,12 @@
     if (d.cms === 'featKey') { cmsFeatKey = t.value; return renderCms(); }
     if (d.cms === 'banners') { cms.banners = t.checked; return cmsChanged(false); }
     if (d.cms === 'bannerOn') { cms.banner.on = t.checked; return cmsChanged(false); }
+    if (d.catban) {
+      var cur = catBan(d.id);
+      cur[d.catban] = t.checked;
+      cms.catBanners[d.id] = cur;
+      return cmsChanged(false);
+    }
     if (d.sched === 'on') { cms.schedule[i].on = t.checked; return cmsChanged(true); }
     if (d.sched) {
       if (!/^\d{2}\.\d{2}$/.test(t.value)) { t.value = cms.schedule[i][d.sched]; showToast('Wpisz datę w formacie DD.MM, np. 15.04.'); return; }

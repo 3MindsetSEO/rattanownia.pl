@@ -537,3 +537,14 @@ body:not(.tags-on) .mega-tile__ad { display: none; }
 }
 
 .demo-bar__ver { font-weight: 600; color: #f4d77a; }
+
+/* ===== v3 (uwagi klienta 22.12.2026) ===== */
+/* Pasek informacyjny: bardzo lekkie tło w kolorystyce marki (jak w v1), oddziela się od białego mega menu */
+.top-bar { background: var(--bg-soft); color: #555; border-bottom: 1px solid var(--line); }
+/* Dwa banery przy 4 kolumnach: jeden pod drugim */
+.mega-grid.has-tile.tiles-2.tiles-stack { grid-template-columns: 1fr 280px; }
+.mega-grid.tiles-stack .mega-tiles { grid-auto-flow: row; }
+.mega-grid.tiles-stack .mega-tile { min-height: 170px; }
+.mega-grid.tiles-stack .mega-tile--action small { display: none; }
+@media (max-width: 1280px) { .mega-grid.has-tile.tiles-2.tiles-stack { grid-template-columns: 1fr 240px; } }
+.cms-table td input[type="checkbox"] { width: 17px; height: 17px; accent-color: #4f7a3a; }

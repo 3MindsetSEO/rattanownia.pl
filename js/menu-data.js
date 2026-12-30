@@ -464,7 +464,9 @@
         { label: 'Narożnik na balkon', url: u('narozniki-ogrodowe/naroznik-na-balkon-na-taras/naroznik-na-balkon'), pending: true, tag: 'new', note: 'Nowa podkategoria – tylko najmniejsze modele, także ze stolikiem kawowym. Pojawia się tu, bo znika z Mebli balkonowych.' }
       ] }
     ],
-    removedZestawy: { label: 'Narożne zestawy ogrodowe (kolumna)', note: 'Wariant B: przeniesione do Narożników ogrodowych.' },
+    removedZestawy: { label: 'Narożne zestawy ogrodowe (kolumna)', note: 'Wariant B: przeniesione do Narożników ogrodowych. W Zestawach zostaje kafelek z linkiem.' },
+    // Kafelek w Zestawach mebli ogrodowych prowadzący do Narożników (propozycja klienta 22.12)
+    zestawyTile: { title: 'Szukasz zestawu narożnego?', text: 'Zestawy narożne znajdziesz w Narożnikach ogrodowych →', url: u('narozniki-ogrodowe'), img: 'https://rattanownia.pl/wp-content/uploads/2026/09/ChatGPT-Image-18-wrz-2026-13_12_10.png', tag: 'new', note: 'Wariant B: kafelek-przekierowanie w Zestawach, żeby klient szukający zestawu narożnego trafił do Narożników ogrodowych. Wzmacnia też linkowanie wewnętrzne kategorii Narożniki.' },
     removedBalkon: { label: 'Narożnik na balkon (w Meblach balkonowych)', note: 'Wariant B: przeniesiony do Narożników ogrodowych.' }
   };
 
@@ -486,7 +488,7 @@
         ] }
       ],
       removed: [
-        { label: 'Promocje (zakładka i link)', note: 'Usunięte z menu. Akcje sezonowe (Black Week, Black Friday itd.) pokazujemy w zakładce Wyprzedaż. Los strony /promocje/ (zostaje bez linku czy 301 na /wyprzedaz/) do decyzji.' },
+        { label: 'Promocje (link w rozwinięciu Wyprzedaży)', note: 'Znika tylko link z rozwinięcia Wyprzedaży (obok Outletu i Nowości). Promocje nie znikają: są stałą, sezonową zakładką akcji w głównej nawigacji, adres /promocje/ bez zmian.' },
         { label: 'Nowości', note: 'Znika tylko link z rozwinięcia, strona /nowosci/ zostaje.' }
       ]
     },
@@ -506,12 +508,12 @@
           { label: 'Zestaw wypoczynkowy 5-osobowy', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-5-osobowy') },
           { label: 'Zestaw wypoczynkowy 7-osobowy', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-7-osobowy') },
           { label: 'Zestaw wypoczynkowy modułowy', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-modulowy') },
-          { label: 'Zestaw wypoczynkowy z regulowanym stołem', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-z-regulacja-stolu'), tag: 'seo', note: 'Poprawiona literówka w etykiecie („wypoczynkowym”), URL bez zmian.' },
-          { label: 'Zestaw wypoczynkowy z sofą / z fotelami', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-z-sofa-fotelami') }
+          { label: 'Zestaw wypoczynkowy z regulowanym stołem', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-z-regulacja-stolu'), tag: 'seo', note: 'Poprawiona literówka w etykiecie („wypoczynkowym”), URL bez zmian.' }
         ] },
         { title: 'Zestawy kawowe ogrodowe', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-kawowy'), tag: 'label', note: 'Osobna kolumna, etykieta „Zestawy kawowe ogrodowe” (korekta klienta). Ten sam URL, fraza w H1 i meta title.', items: [
           { label: 'Zestaw kawowy 2-osobowy', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-kawowy/zestaw-kawowy-2-osobowy'), pending: true, tag: 'new', note: 'Osobna podkategoria z własnym opisem SEO (korekta klienta).' },
-          { label: 'Zestaw kawowy 4-osobowy', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-kawowy/zestaw-kawowy-4-osobowy'), pending: true, tag: 'new', note: 'Osobna podkategoria z własnym opisem SEO (korekta klienta).' }
+          { label: 'Zestaw kawowy 4-osobowy', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-kawowy/zestaw-kawowy-4-osobowy'), pending: true, tag: 'new', note: 'Osobna podkategoria z własnym opisem SEO (korekta klienta).' },
+          { label: 'Zestaw z sofą / z fotelami', url: u('zestawy-mebli-ogrodowych/zestawy-wypoczynkowe-tarasowe/zestaw-wypoczynkowy-z-sofa-fotelami'), tag: 'moved', note: 'Przeniesione z Zestawów wypoczynkowych (propozycja klienta 22.12). Zmienia się tylko miejsce i etykieta w menu – URL, H1 i meta title zostają, więc ruch strony zostaje. Kategoria w drzewie sklepu na razie bez zmiany rodzica (zmiana rodzica = nowy URL i 301).' }
         ] },
         { title: 'Narożne zestawy ogrodowe', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe'), corner: 'A', note: 'Wariant A: zestawy narożne zostają w Zestawach mebli ogrodowych.', items: [
           { label: 'Zestaw narożny z fotelami', url: u('zestawy-mebli-ogrodowych/narozne-zestawy-ogrodowe/zestaw-narozny-z-fotelami') },
@@ -527,6 +529,7 @@
         ] }
       ],
       removed: [
+        { label: 'Zestaw wypoczynkowy z sofą / z fotelami (w Zestawach wypoczynkowych)', note: 'Przeniesiony do Zestawów kawowych ogrodowych, URL bez zmian.' },
         { label: 'Zestaw narożny z wysokim stołem', note: 'Scalony z „Narożnik z wysokim stołem” w Narożnikach.' },
         { label: 'Zestaw narożny z regulowanym stołem', note: 'Scalony z „Narożnik z regulowanym stołem” w Narożnikach.' }
       ]
